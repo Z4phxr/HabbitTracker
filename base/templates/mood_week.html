@@ -1,0 +1,60 @@
+{% load static %}
+{% load mood_extras %}
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <title>Rivio – Mood Tracker (Weekly)</title>
+    <link rel="stylesheet" href="{% static 'style.css' %}">
+</head>
+<body style="background-image: url('{% static 'images/' %}{{ background_image }}');">
+{% include 'navbar.html' %}
+<div class="page-content">
+
+<div class="wrapper">
+    {% include "menu.html" %}
+    <div class="navigation" role="navigation" aria-label="Week navigation">
+        <img src="{% static 'images/arrow_l.png' %}" alt="Previous week" class="nav-arrow" onclick="navigateTo('{{ prev_week }}')" />
+        <div class="week-display">
+            {{ week_days.0|date:"d M Y" }} – {{ week_days|last|date:"d M Y" }}
+        </div>
+        <img src="{% static 'images/arrow_r.png' %}" alt="Next week" class="nav-arrow" onclick="navigateTo('{{ next_week }}')" />
+    </div>
+
+    <div style="display: flex; flex-direction: column; align-items: center; margin-top: 30px;">
+        <div style="display: flex; justify-content: center; align-items: flex-end; margin-bottom: 6px; gap: 8px;">
+            {% for day, mood_log in zipped_days_moods %}
+                <div onclick="navigateToDayView('{{ day|date:'Y-m-d' }}')" style="width:48px; text-align:center; font-size:0.85rem; color:var(--color-text-label); font-weight:500; cursor: pointer;">{{ day|date:"D" }}<br>{{ day|date:"d.m" }}</div>
+            {% endfor %}
+        </div>
+        <div style="display: flex; justify-content: center; align-items: center; gap: 8px;">
+            {% for day, mood_log in zipped_days_moods %}
+                {% if mood_log %}
+                    <div class="block" style="width:48px; height:48px; font-size:1.1rem; font-weight:600; display:flex; align-items:center; justify-content:center; border-radius:8px; color:white; background: {{ mood_log.mood|mood_color }};">
+                        {{ mood_log.mood }}
+                    </div>
+                {% else %}
+                    <div class="block" style="width:48px; height:48px; font-size:1.1rem; font-weight:600; display:flex; align-items:center; justify-content:center; border-radius:8px; color:var(--color-text-muted); background: var(--color-block-alt);">
+                        –
+                    </div>
+                {% endif %}
+            {% endfor %}
+        </div>
+    </div>
+</div>
+</div>
+
+<script>
+function navigateTo(dateStr) {
+    const url = new URL(window.location.href);
+    url.searchParams.set('week', dateStr);
+    window.location.href = url.toString();
+}
+function navigateToDayView(dateStr) {
+    window.location.href = `/track/mood/day/?start_date=${dateStr}`;
+}
+</script>
+
+{% include 'footer.html' %}
+</body>
+</html>

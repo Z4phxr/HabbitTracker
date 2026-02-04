@@ -1,0 +1,57 @@
+{% load static %}
+{% load mood_extras %}
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <title>Rivio – Mood Tracker (Monthly)</title>
+    <link rel="stylesheet" href="{% static 'style.css' %}">
+</head>
+<body style="background-image: url('{% static 'images/' %}{{ background_image }}');">
+{% include 'navbar.html' %}
+<div class="page-content">
+
+<div class="wrapper">
+    {% include "menu.html" %}
+    <div class="navigation-month" role="navigation" aria-label="Month navigation">
+        <img src="{% static 'images/arrow_l.png' %}" alt="Previous month" class="nav-arrow-month" onclick="navigateTo('{{ prev_month }}')" />
+        <div class="month-display">{{ month_name }}</div>
+        <img src="{% static 'images/arrow_r.png' %}" alt="Next month" class="nav-arrow-month" onclick="navigateTo('{{ next_month }}')" />
+    </div>
+
+    <div class="mood-month-container">
+        <div class="mood-weekdays-row">
+            {% for wd in weekday_names %}
+                <div class="mood-weekday-label">{{ wd }}</div>
+            {% endfor %}
+        </div>
+        <div class="mood-month-grid">
+            {% for _ in "0"|make_list %}
+                {% for i in "1234567"|make_list %}{% if forloop.counter0 < month_start_empty_slots %}<div></div>{% endif %}{% endfor %}
+            {% endfor %}
+            {% for day, mood_log in zipped_days_moods %}
+                {% if mood_log %}
+                    <div class="block mood-block" style="color:white; background: {{ mood_log.mood|mood_color }};">
+                        {{ mood_log.mood }}
+                    </div>
+                {% else %}
+                    <div class="block mood-block mood-empty">
+                        –
+                    </div>
+                {% endif %}
+            {% endfor %}
+        </div>
+    </div>
+</div>
+<script>
+function navigateTo(dateStr) {
+    const url = new URL(window.location.href);
+    url.searchParams.set('month', dateStr);
+    window.location.href = url.toString();
+}
+</script>
+</div>
+
+{% include 'footer.html' %}
+</body>
+</html>

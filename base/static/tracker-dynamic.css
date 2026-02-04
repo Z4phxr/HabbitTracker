@@ -1,0 +1,152 @@
+/**
+ * Dynamic styles for Rivio
+ * Handles background images and dynamic gradients
+ */
+
+/* Week view specific styles */
+.cell.active {
+    /* Will be set via data attribute or CSS variable */
+}
+
+.week-display {
+    font-weight: 600;
+    color: var(--color-text-label);
+    min-width: 220px;
+    text-align: center;
+    transition: color 0.3s ease;
+}
+
+/* Month view specific styles */
+.cell-month.active {
+    /* Will be set via data attribute or CSS variable */
+}
+
+.th-month.habit-header {
+    min-width: 120px;
+}
+
+.clickable-day {
+    cursor: pointer;
+}
+
+/* Clickable elements */
+.nav-arrow,
+.nav-arrow-month {
+    cursor: pointer;
+}
+
+/* Sleep view styles */
+.hour-label.start {
+    left: 0%;
+}
+
+.hour-label.middle {
+    left: 50%;
+    transform: translateX(-50%);
+}
+
+.hour-label.end {
+    right: 0%;
+}
+
+.compact-date {
+    cursor: pointer;
+}
+
+/* Dynamic background for page */
+body.has-background {
+    background-size: cover;
+    background-position: center;
+    background-attachment: fixed;
+}
+
+/* Mood view styles */
+.mood-container {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    margin-top: 30px;
+}
+
+.mood-dates-row {
+    display: flex;
+    justify-content: center;
+    align-items: flex-end;
+    margin-bottom: 6px;
+    gap: 8px;
+}
+
+.mood-blocks-row {
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    gap: 8px;
+}
+
+.mood-date-cell {
+    width: 48px;
+    text-align: center;
+    font-size: 0.85rem;
+    color: var(--color-text-label);
+    font-weight: 500;
+    cursor: pointer;
+}
+
+.mood-block {
+    width: 48px;
+    height: 48px;
+    font-size: 1.1rem;
+    font-weight: 600;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    border-radius: 8px;
+}
+
+.mood-block.has-mood {
+    color: white;
+}
+
+.mood-block.no-mood {
+    color: var(--color-text-muted);
+    background: var(--color-block-alt);
+}
+
+.mood-month-container {
+    max-width: 480px;
+    margin: 0 auto;
+}
+
+.mood-weekday-headers {
+    display: grid;
+    grid-template-columns: repeat(7, 1fr);
+    gap: 6px;
+    margin-bottom: 8px;
+}
+
+.mood-weekday-header {
+    text-align: center;
+    font-size: 0.9rem;
+    color: var(--color-text-label);
+    font-weight: 600;
+}
+
+.mood-calendar-grid {
+    display: grid;
+    grid-template-columns: repeat(7, 1fr);
+    gap: 6px;
+}
+
+/* Duration container visibility */
+#log-info {
+    display: none;
+    margin-top: 20px;
+}
+
+#log-info.visible {
+    display: block;
+}
+
+#added-sleep {
+    margin-top: 6px;
+}

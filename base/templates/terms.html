@@ -1,0 +1,193 @@
+{% load static %}
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <title>Terms of Service - Rivio</title>
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <link rel="stylesheet" href="{% static 'style.css' %}">
+    <link rel="icon" href="{% static 'images/icon.png' %}" type="image/png">
+    <style>
+        p, li {
+            color: var(--color-text);
+        }
+        h1, h2, h3 {
+            color: var(--color-text-primary);
+        }
+        strong {
+            color: var(--color-text-primary);
+        }
+    </style>
+</head>
+<body style="background-image: url('{% static 'images/' %}{{ background_image }}');">
+{% include 'navbar.html' %}
+
+<div class="page-content">
+    <div class="wrapper" style="max-width: 800px; margin: 0 auto; padding: 40px;">
+        <h1>Terms of Service</h1>
+        <p style="color: var(--color-text-muted); margin-bottom: 30px;">Last updated: February 2026</p>
+
+        <section style="margin-bottom: 40px;">
+            <h2 style="margin-top: 30px; margin-bottom: 15px;">1. Agreement to Terms</h2>
+            <p>
+                By downloading, accessing, or using the Rivio application ("App"), you agree to these Terms of Service. 
+                If you do not agree with any part of these terms, you may not use the App.
+            </p>
+        </section>
+
+        <section style="margin-bottom: 40px;">
+            <h2 style="margin-top: 30px; margin-bottom: 15px;">2. Description of Service</h2>
+            <p>
+                Rivio is a personal tracking application designed to help you monitor your habits, sleep, and mood. 
+                The App allows you to log entries, view history, and track progress over time.
+            </p>
+        </section>
+
+        <section style="margin-bottom: 40px;">
+            <h2 style="margin-top: 30px; margin-bottom: 15px;">3. Use License</h2>
+            <p>
+                We grant you a limited, non-exclusive, non-transferable license to use Rivio for personal, 
+                non-commercial purposes. You may not:
+            </p>
+            <ul style="margin-left: 20px; line-height: 1.8;">
+                <li>Modify or copy the App or its content</li>
+                <li>Use the App for any illegal or unauthorized purpose</li>
+                <li>Attempt to reverse-engineer, decompile, or disassemble the App</li>
+                <li>Share your account credentials with others</li>
+                <li>Use the App to spam, harass, or harm others</li>
+                <li>Violate any applicable laws or regulations</li>
+            </ul>
+        </section>
+
+        <section style="margin-bottom: 40px;">
+            <h2 style="margin-top: 30px; margin-bottom: 15px;">4. User Accounts</h2>
+            <p>
+                When you create a Rivio account, you are responsible for:
+            </p>
+            <ul style="margin-left: 20px; line-height: 1.8;">
+                <li>Providing accurate and complete information during registration</li>
+                <li>Maintaining the confidentiality of your password</li>
+                <li>All activity that occurs under your account</li>
+                <li>Notifying us immediately of any unauthorized account access</li>
+            </ul>
+            <p style="margin-top: 15px;">
+                You are solely responsible for your account. We are not liable for any loss or damage 
+                resulting from your failure to protect your account credentials.
+            </p>
+        </section>
+
+        <section style="margin-bottom: 40px;">
+            <h2 style="margin-top: 30px; margin-bottom: 15px;">5. Account Suspension</h2>
+            <p>
+                We reserve the right to suspend or terminate your account if you:
+            </p>
+            <ul style="margin-left: 20px; line-height: 1.8;">
+                <li>Violate these Terms of Service</li>
+                <li>Engage in illegal or harmful activity</li>
+                <li>Attempt to gain unauthorized access to the App or other accounts</li>
+                <li>Use the App for spam, harassment, or abuse</li>
+                <li>Violate any applicable laws or regulations</li>
+            </ul>
+            <p style="margin-top: 15px;">
+                We will provide notice before suspension when possible, but reserve the right to suspend accounts immediately 
+                if necessary to protect the App or other users.
+            </p>
+        </section>
+
+        <section style="margin-bottom: 40px;">
+            <h2 style="margin-top: 30px; margin-bottom: 15px;">6. "As Is" Disclaimer</h2>
+            <p>
+                <strong>Rivio is provided on an "AS IS" and "AS AVAILABLE" basis.</strong> We make no warranties, 
+                express or implied, regarding the App's availability, reliability, or functionality.
+            </p>
+            <p style="margin-top: 15px;">
+                We do NOT guarantee that:
+            </p>
+            <ul style="margin-left: 20px; line-height: 1.8;">
+                <li>The App will be uninterrupted or error-free</li>
+                <li>Any defects will be corrected</li>
+                <li>The App will meet your expectations</li>
+                <li>All features will remain available indefinitely</li>
+            </ul>
+        </section>
+
+        <section style="margin-bottom: 40px;">
+            <h2 style="margin-top: 30px; margin-bottom: 15px;">7. Limitation of Liability</h2>
+            <p>
+                <strong>To the maximum extent permitted by law, Rivio and its creators are not liable for:</strong>
+            </p>
+            <ul style="margin-left: 20px; line-height: 1.8;">
+                <li>Any data loss, corruption, or unauthorized access to your account</li>
+                <li>Downtime or service interruptions</li>
+                <li>Any indirect, incidental, or consequential damages</li>
+                <li>Business interruption or loss of revenue</li>
+                <li>Reliance on data or statistics provided by the App</li>
+            </ul>
+            <p style="margin-top: 15px;">
+                You use Rivio at your own risk. We are not responsible for any decisions you make based on 
+                data or tracking information from the App.
+            </p>
+        </section>
+
+        <section style="margin-bottom: 40px;">
+            <h2 style="margin-top: 30px; margin-bottom: 15px;">8. Your Responsibility for Data</h2>
+            <p>
+                <strong>You are solely responsible for your data.</strong> While we take reasonable security measures, 
+                we cannot guarantee absolute protection of your information.
+            </p>
+            <p style="margin-top: 15px;">
+                We recommend:
+            </p>
+            <ul style="margin-left: 20px; line-height: 1.8;">
+                <li>Using a strong, unique password</li>
+                <li>Not sharing your account credentials</li>
+                <li>Regularly backing up important data</li>
+                <li>Keeping your device and app updated</li>
+            </ul>
+        </section>
+
+        <section style="margin-bottom: 40px;">
+            <h2 style="margin-top: 30px; margin-bottom: 15px;">9. Intellectual Property</h2>
+            <p>
+                All content, design, and code in Rivio are our intellectual property. 
+                You may not reproduce, distribute, or modify any content without permission.
+            </p>
+        </section>
+
+        <section style="margin-bottom: 40px;">
+            <h2 style="margin-top: 30px; margin-bottom: 15px;">10. Governing Law</h2>
+            <p>
+                These Terms of Service are governed by and construed in accordance with applicable law, 
+                without regard to its conflict of law provisions.
+            </p>
+        </section>
+
+        <section style="margin-bottom: 40px;">
+            <h2 style="margin-top: 30px; margin-bottom: 15px;">11. Changes to Terms</h2>
+            <p>
+                We may update these Terms of Service at any time. We will notify you of material changes 
+                by updating the "Last updated" date. Your continued use of Rivio constitutes acceptance of updated terms.
+            </p>
+        </section>
+
+        <section style="margin-bottom: 40px;">
+            <h2 style="margin-top: 30px; margin-bottom: 15px;">12. Contact Us</h2>
+            <p>If you have questions about these Terms of Service, please contact us:</p>
+            <p style="margin-top: 15px;">
+                <strong>Email:</strong> <a href="mailto:rivio.app.help@gmail.com" style="color: var(--color-text-primary); text-decoration: underline;">rivio.app.help@gmail.com</a>
+            </p>
+        </section>
+
+        <section style="margin-bottom: 40px; padding: 20px; background: var(--color-card-alt); border-radius: 8px; border-left: 4px solid var(--color-text-primary);">
+            <h3 style="margin-top: 0;">Questions?</h3>
+            <p style="margin-bottom: 0;">
+                Please review our Privacy Policy for information about how we handle your data, 
+                and don't hesitate to reach out if you have any concerns.
+            </p>
+        </section>
+    </div>
+</div>
+
+{% include 'footer.html' %}
+</body>
+</html>

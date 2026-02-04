@@ -1,0 +1,15 @@
+# Bandit configuration for Rivio
+# https://bandit.readthedocs.io/en/latest/config.html
+
+[bandit]
+# Exclude virtual environment and migrations
+exclude_dirs = ['/venv', '/env', '/.venv', '/staticfiles', '/migrations', '/__pycache__']
+
+# Skip specific tests that are false positives or acceptable in this context
+skips = []
+
+# Tests to run (all by default)
+tests = []
+
+# Reporting options
+exclude = /venv,/env,/.venv,/staticfiles,/migrations,/__pycache__

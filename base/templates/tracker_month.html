@@ -1,0 +1,68 @@
+{% load static %}
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <title>Rivio – Habbit Tracker (Monthly)</title>
+    <link rel="stylesheet" href="{% static 'style.css' %}">
+    <link rel="stylesheet" href="{% static 'tracker-dynamic.css' %}">
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700&display=swap" rel="stylesheet">
+    <link rel="icon" href="{% static 'images/icon.png' %}" type="image/png">
+    <style>
+        .cell-month.active {
+            background: {{ button_gradient }};
+        }
+    </style>
+</head>
+<body class="has-background" style="background-image: url('{% static 'images/' %}{{ background_image }}');">
+{% csrf_token %}
+{% include 'navbar.html' %}
+<div class="page-content">
+
+    <div class="wrapper">
+        {% include "menu.html" %}
+
+        <div class="navigation-month" role="navigation" aria-label="Month navigation">
+            <img src="{% static 'images/arrow_l.png' %}" alt="Previous month" class="nav-arrow-month" data-date="{{ prev_start|date:'Y-m-d' }}" />
+            <div class="month-display">{{ days.0|date:"F Y" }}</div>
+            <img src="{% static 'images/arrow_r.png' %}" alt="Next month" class="nav-arrow-month" data-date="{{ next_start|date:'Y-m-d' }}" />
+        </div>
+
+        <div class="table-container-month">
+            <table class="table-month">
+                <thead>
+                    <tr>
+                        <th class="th-month habit-header"><div>Habit</div></th>
+                        {% for day in days %}
+                            <th class="th-month clickable-day" data-date="{{ day|date:'Y-m-d' }}"><div>{{ day|date:"d/m" }}</div></th>
+                        {% endfor %}
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for habit in habits %}
+                        <tr>
+                            <td class="td-month">{{ habit.name }}</td>
+                            {% for day in days %}
+                                <td class="td-month">
+                                    <div class="cell-month"
+                                         data-habit="{{ habit.id }}"
+                                         data-date="{{ day|date:'Y-m-d' }}"></div>
+                                </td>
+                            {% endfor %}
+                        </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+    </div>
+
+    </div>
+
+    <script src="{% static 'tracker.js' %}"></script>
+    <script>
+        window.trackerApp.setLogDict({{ log_dict_json|safe }});
+    </script>
+
+    {% include 'footer.html' %}
+</body>
+</html>

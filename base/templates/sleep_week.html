@@ -1,0 +1,61 @@
+{% load static %}
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <title>Rivio – Sleep Tracker (Weekly)</title>
+    <link rel="stylesheet" href="{% static 'style.css' %}">
+    <link rel="stylesheet" href="{% static 'tracker-dynamic.css' %}">
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700&display=swap" rel="stylesheet">
+    <link rel="icon" href="{% static 'images/icon.png' %}" type="image/png">
+</head>
+<body class="has-background" style="background-image: url('{% static 'images/' %}{{ background_image }}');">
+{% include 'navbar.html' %}
+<div class="page-content">
+
+<div class="wrapper">
+    {% include "menu.html" %}
+    <div class="navigation" role="navigation" aria-label="Week navigation">
+        <img src="{% static 'images/arrow_l.png' %}" alt="Previous week" class="nav-arrow" data-date="{{ prev_start|date:'Y-m-d' }}" />
+        <div class="week-display">
+            {{ days.0|date:"d M Y" }} - {{ days|last|date:"d M Y" }}
+        </div>
+        <img src="{% static 'images/arrow_r.png' %}" alt="Next week" class="nav-arrow" data-date="{{ next_start|date:'Y-m-d' }}" />
+    </div>
+    <div class="sleep-timeline-container">
+        <div class="sleep-compact-view">
+            <div class="compact-hours-row">
+                <div class="compact-date"></div>
+                <div class="compact-bar-container">
+                    <span class="hour-label start">18:00</span>
+                    <span class="hour-label middle">06:00</span>
+                    <span class="hour-label end">18:00</span>
+                </div>
+                <div class="compact-duration"></div>
+            </div>
+            {% for day, summary in zipped_days %}
+                <div class="sleep-compact-row" {% if summary.start %}data-start="{{ summary.start|time:'H:i' }}" data-end="{{ summary.end|time:'H:i' }}"{% endif %}>
+                    <div class="compact-date" data-date="{{ day|date:'Y-m-d' }}">{{ day|date:"D d.m" }}</div>
+                    <div class="compact-bar-container">
+                        <div class="compact-bar-empty"></div>
+                        {% if summary.sleep_time_str != "–" %}
+                            <div class="compact-bar-positioned" style="background: {{ button_gradient }}; left: {{ summary.bar_left }}%; width: {{ summary.bar_width }}%;">
+                                {% if summary.start %}
+                                    <div class="sleep-tooltip" aria-hidden="true">{{ summary.start|time:"H:i" }} – {{ summary.end|time:"H:i" }}</div>
+                                {% endif %}
+                            </div>
+                        {% endif %}
+                    </div>
+                    <div class="compact-duration">{{ summary.sleep_time_str }}</div>
+                </div>
+            {% endfor %}
+        </div>
+    </div>
+</div>
+</div>
+
+<script src="{% static 'tracker.js' %}"></script>
+
+{% include 'footer.html' %}
+</body>
+</html>

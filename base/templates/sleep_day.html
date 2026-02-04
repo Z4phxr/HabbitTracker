@@ -1,0 +1,436 @@
+{% load static %}
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <title>Rivio – Sleep Tracker (Daily)</title>
+    <link rel="stylesheet" href="{% static 'style.css' %}">
+    <link rel="stylesheet" href="{% static 'tracker-dynamic.css' %}">
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700&display=swap" rel="stylesheet">
+    <link rel="icon" href="{% static 'images/icon.png' %}" type="image/png">
+</head>
+<body class="has-background" style="background-image: url('{% static 'images/' %}{{ background_image }}');">
+{% include 'navbar.html' %}
+<div class="page-content">
+
+<div class="wrapper">
+    {% include "menu.html" %}
+
+    <h2 class="centered-heading">How was your sleep today?</h2>
+    <div class="navigation" role="navigation" aria-label="Day navigation">
+            <img src="{% static 'images/arrow_l.png' %}" alt="Previous day" class="nav-arrow" data-date="{{ prev_start|date:'Y-m-d' }}" />
+            <div class="date-display">{{ days.0|date:"l, j F Y" }}</div>
+            <img src="{% static 'images/arrow_r.png' %}" alt="Next day" class="nav-arrow" data-date="{{ next_start|date:'Y-m-d' }}" />
+        </div>
+
+    <div class="sleep-timeline-container">
+        <div class="range-slider-card">
+            <div class="range-header">
+                <h3 class="range-title">Log sleep for {{ days.0|date:"j F Y" }}</h3>
+                <div id="range-summary" class="range-summary">Sleep: — → —</div>
+            </div>
+
+            <div id="time-slider" class="time-slider" role="application" aria-label="24 hour sleep range">
+                <div class="time-labels-top">
+                    <div id="start-time-label" class="time-label time-label-start">00:00</div>
+                    <div id="end-time-label" class="time-label time-label-end">00:00</div>
+                </div>
+
+                <div class="ticks" aria-hidden="true"></div>
+
+                <div class="track" id="slider-track">
+                    <div class="selected-range" id="selected-range" data-gradient="{{ button_gradient }}"></div>
+                    <button class="handle handle-start" id="handle-start" aria-label="Start time" aria-describedby="start-time-label" tabindex="0" data-gradient="{{ button_gradient }}"><span class="handle-label">Start</span></button>
+                    <button class="handle handle-end" id="handle-end" aria-label="End time" aria-describedby="end-time-label" tabindex="0" data-gradient="{{ button_gradient }}"><span class="handle-label">End</span></button>
+                </div>
+
+                <div class="scale-labels">
+                    <span class="scale-time">6PM</span>
+                    <span class="scale-time scale-middle">6AM</span>
+                    <span class="scale-time">6PM</span>
+                </div>
+            </div>
+
+            <div class="form-submit">
+                <button id="save_sleep" class="form-button" data-gradient="{{ button_gradient }}">Save</button>
+                <button id="delete_sleep" class="form-button delete" data-gradient="{{ button_gradient }}">Delete</button>
+                <p id="selection_status" aria-live="polite"></p>
+            </div>
+            
+            <div id="log-info" class="duration-container">
+                <div id="duration-label" class="duration-label">Duration: —</div>
+                <div id="added-sleep" class="duration-label"></div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<script src="{% static 'tracker.js' %}"></script>
+<script>
+document.addEventListener('DOMContentLoaded', () => {
+    const hasExistingLog = {{ has_log|lower }};
+    const status = document.getElementById('selection_status');
+
+    // Elements
+    const track = document.getElementById('slider-track');
+    const selectedRange = document.getElementById('selected-range');
+    const handleStart = document.getElementById('handle-start');
+    const handleEnd = document.getElementById('handle-end');
+    const startLabel = document.getElementById('start-time-label');
+    const endLabel = document.getElementById('end-time-label');
+    const durationLabel = document.getElementById('duration-label');
+    const rangeSummary = document.getElementById('range-summary');
+    const logInfoContainer = document.getElementById('log-info');
+    const addedSleepEl = document.getElementById('added-sleep');
+
+    // State in minutes from 6PM (18:00) - slider range is [0..1440) representing 18:00 today → 18:00 tomorrow
+    let startMin = null;
+    let endMin = null;
+    let activeHandle = null; // 'start'|'end'|null
+
+    const TRACK_LENGTH_MIN = 1440; // minutes in a day
+    const STEP_MIN = 10; // 10-minute increments
+    const START_HOUR = 18; // Start at 6 PM
+    const START_OFFSET = START_HOUR * 60; // 1080 minutes - offset to start slider at 6pm
+
+    // Convert midnight-based time (0=00:00) to slider position (0=18:00)
+    function convertMidnightToSlider(midnightMin) {
+        if (midnightMin >= START_OFFSET) {
+            // Evening: 18:00-23:59 → slider 0-359
+            return midnightMin - START_OFFSET;
+        } else {
+            // Morning/afternoon: 00:00-17:59 → slider 360-1439
+            return midnightMin + (TRACK_LENGTH_MIN - START_OFFSET);
+        }
+    }
+
+    // Convert slider position (0=18:00) to midnight-based time (0=00:00)
+    function convertSliderToMidnight(sliderMin) {
+        const midnightOffset = TRACK_LENGTH_MIN - START_OFFSET; // 360 minutes (6 hours)
+        if (sliderMin < midnightOffset) {
+            // First part of slider (18:00-23:59)
+            return sliderMin + START_OFFSET;
+        } else {
+            // Second part of slider (00:00-17:59)
+            return sliderMin - midnightOffset;
+        }
+    }
+
+    function clamp(n, a, b) { return Math.min(Math.max(n, a), b); }
+    function snapToStep(mins) { return Math.round(mins / STEP_MIN) * STEP_MIN; }
+    function minutesToPercent(m) { return (m / TRACK_LENGTH_MIN) * 100; }
+    function percentToMinutes(p) { 
+        const mins = clamp(Math.round(p / 100 * TRACK_LENGTH_MIN), 0, TRACK_LENGTH_MIN - 1);
+        return snapToStep(mins);
+    }
+    
+    // Format time for display - shows actual clock time with next-day indicator
+    function formatHM(sliderMins) {
+        const midnightMins = convertSliderToMidnight(sliderMins);
+        const h = Math.floor(midnightMins / 60).toString().padStart(2, '0');
+        const m = (midnightMins % 60).toString().padStart(2, '0');
+        // Next day if we've passed midnight (slider position >= 360, which is 00:00)
+        const midnightOffset = TRACK_LENGTH_MIN - START_OFFSET; // 360 minutes
+        const isNextDay = sliderMins >= midnightOffset;
+        return `${h}:${m}${isNextDay ? ' +1' : ''}`;
+    }
+
+    function updateUI() {
+        if (startMin === null || endMin === null) {
+            startLabel.textContent = '—';
+            endLabel.textContent = '—';
+            durationLabel.textContent = 'Duration: —';
+            rangeSummary.textContent = 'Sleep: — → —';
+            selectedRange.style.width = '0%';
+            selectedRange.style.left = '0%';
+            return;
+        }
+
+        const leftPct = minutesToPercent(startMin);
+        const rightPct = minutesToPercent(endMin);
+
+        // Calculate selected range - always draws forward from start to end
+        if (endMin > startMin) {
+            selectedRange.style.left = `${leftPct}%`;
+            selectedRange.style.width = `${rightPct - leftPct}%`;
+        } else if (endMin === startMin) {
+            // Zero duration
+            selectedRange.style.left = `${leftPct}%`;
+            selectedRange.style.width = '0%';
+        } else {
+            // endMin < startMin: wrap around (goes past end of track)
+            selectedRange.style.left = `${leftPct}%`;
+            selectedRange.style.width = `${100 - leftPct + rightPct}%`;
+        }
+
+        handleStart.style.left = `${leftPct}%`;
+        handleEnd.style.left = `${rightPct}%`;
+
+        startLabel.textContent = formatHM(startMin);
+        endLabel.textContent = formatHM(endMin);
+
+        // Calculate duration
+        let durationMin = endMin - startMin;
+        if (durationMin <= 0) {
+            durationMin = endMin + TRACK_LENGTH_MIN - startMin;
+        }
+        const hours = Math.floor(durationMin / 60);
+        const minutes = durationMin % 60;
+        durationLabel.textContent = `Duration: ${hours}h ${minutes.toString().padStart(2,'0')}m`;
+        
+        // Summary text
+        const startFormatted = formatHM(startMin);
+        const endFormatted = formatHM(endMin);
+        rangeSummary.textContent = `Sleep: ${startFormatted} → ${endFormatted}`;
+    }
+
+    // Pointer handling with crossover swapping
+    function pageXToMinutes(pageX) {
+        const rect = track.getBoundingClientRect();
+        const p = clamp((pageX - rect.left) / rect.width * 100, 0, 100);
+        return percentToMinutes(p);
+    }
+
+    function startDrag(handle, event) {
+        activeHandle = handle;
+        handle.setPointerCapture(event.pointerId);
+    }
+
+    function onPointerMove(e) {
+        if (!activeHandle) return;
+        const mins = pageXToMinutes(e.pageX);
+        
+        if (activeHandle === 'start') {
+            startMin = mins;
+            // Check if start handle crossed past end handle - swap roles
+            if (startMin > endMin) {
+                [startMin, endMin] = [endMin, startMin];
+                activeHandle = 'end'; // Continue dragging as end handle
+            }
+        } else {
+            endMin = mins;
+            // Check if end handle crossed past start handle - swap roles
+            if (endMin < startMin) {
+                [startMin, endMin] = [endMin, startMin];
+                activeHandle = 'start'; // Continue dragging as start handle
+            }
+        }
+        updateUI();
+    }
+
+    function endDrag(e) {
+        if (!activeHandle) return;
+        activeHandle = null;
+    }
+
+    handleStart.addEventListener('pointerdown', (e) => startDrag('start', e));
+    handleEnd.addEventListener('pointerdown', (e) => startDrag('end', e));
+    document.addEventListener('pointermove', onPointerMove);
+    document.addEventListener('pointerup', endDrag);
+
+    // Clicking the track sets nearest handle (or sets start then end if none)
+    track.addEventListener('click', (e) => {
+        if (e.target.classList.contains('handle')) return; // Don't process clicks on handles
+        
+        const mins = pageXToMinutes(e.pageX);
+        if (startMin === null && endMin === null) {
+            startMin = mins;
+            endMin = snapToStep((mins + 60) % TRACK_LENGTH_MIN); // default 1 hour
+        } else {
+            // Find nearest handle and move it
+            const dStart = Math.min(Math.abs(mins - startMin), TRACK_LENGTH_MIN - Math.abs(mins - startMin));
+            const dEnd = Math.min(Math.abs(mins - endMin), TRACK_LENGTH_MIN - Math.abs(mins - endMin));
+            if (dStart <= dEnd) {
+                startMin = mins;
+                // Check for crossover after click
+                if (startMin > endMin) {
+                    [startMin, endMin] = [endMin, startMin];
+                }
+            } else {
+                endMin = mins;
+                // Check for crossover after click
+                if (endMin < startMin) {
+                    [startMin, endMin] = [endMin, startMin];
+                }
+            }
+        }
+        updateUI();
+    });
+
+    // Keyboard support with 10-minute steps
+    function handleKey(e, which) {
+        let delta = 0;
+        if (e.key === 'ArrowLeft') delta = -STEP_MIN;
+        if (e.key === 'ArrowRight') delta = STEP_MIN;
+        if (e.shiftKey) delta *= 6; // Shift -> 60min
+        if (delta === 0) return;
+        e.preventDefault();
+        
+        if (which === 'start') {
+            startMin = snapToStep(clamp(startMin + delta, 0, TRACK_LENGTH_MIN - STEP_MIN));
+            // Check for crossover
+            if (startMin > endMin) {
+                [startMin, endMin] = [endMin, startMin];
+            }
+        } else {
+            endMin = snapToStep(clamp(endMin + delta, 0, TRACK_LENGTH_MIN - STEP_MIN));
+            // Check for crossover
+            if (endMin < startMin) {
+                [startMin, endMin] = [endMin, startMin];
+            }
+        }
+        updateUI();
+    }
+
+    handleStart.addEventListener('keydown', (e) => handleKey(e, 'start'));
+    handleEnd.addEventListener('keydown', (e) => handleKey(e, 'end'));
+
+    // Initialize UI with sensible default: 23:00 -> 07:00
+    if (startMin === null || endMin === null) {
+        // 23:00 is 5 hours after 18:00 = 300 minutes on slider
+        // 07:00 next day is 13 hours after 18:00 = 780 minutes on slider
+        startMin = 5 * 60;  // 23:00 (300)
+        endMin = 13 * 60;   // 07:00 next day (780)
+    }
+    updateUI();
+    
+    // Show log info if existing log found from server
+    if (hasExistingLog) {
+        const sleepTimeStr = "{{ sleep_time_str }}";
+        durationLabel.textContent = `Duration: ${sleepTimeStr}`;
+        addedSleepEl.textContent = `Added sleep time: ${sleepTimeStr}`;
+        logInfoContainer.style.display = 'block';
+        document.getElementById('save_sleep').disabled = true;
+    }
+
+    // Save logic: convert slider minutes back to actual clock time
+    document.getElementById('save_sleep').addEventListener('click', () => {
+        if (startMin === null || endMin === null) {
+            status.textContent = '❌ Select a sleep range.';
+            return;
+        }
+
+        // Parse displayed date
+        const currentDateStr = "{{ current_date }}"; // e.g. "04 Feb 2026" (wake-up date)
+        const [day, monthStr, year] = currentDateStr.split(' ');
+        const monthNames = ["Jan","Feb","Mar","Apr","May","Jun","Jul","Aug","Sep","Oct","Nov","Dec"];
+        const month = monthNames.indexOf(monthStr);
+        
+        // IMPORTANT: The displayed date is the wake-up date, but sleep starts the night before
+        // So we need to use (displayed date - 1) as the base for calculating sleep start
+        const wakeDate = new Date(parseInt(year), month, parseInt(day));
+        const sleepNightDate = new Date(wakeDate);
+        sleepNightDate.setDate(sleepNightDate.getDate() - 1); // Go back 1 day for sleep start
+        
+        const baseDate = sleepNightDate;
+
+        const startMidnight = convertSliderToMidnight(startMin);
+        const endMidnight = convertSliderToMidnight(endMin);
+
+        function dateFromMinutesUTC(base, midnightMins, isNextDay) {
+            // Create UTC date directly to avoid timezone conversion issues
+            const d = new Date(Date.UTC(base.getFullYear(), base.getMonth(), base.getDate()));
+            const h = Math.floor(midnightMins / 60) % 24;
+            const m = midnightMins % 60;
+            d.setUTCHours(h, m, 0, 0);
+            if (isNextDay) {
+                d.setUTCDate(d.getUTCDate() + 1);
+            }
+            return d;
+        }
+
+        // Determine if times cross into next day
+        // The slider represents 18:00 on baseDate to 18:00 on baseDate+1
+        // Times from 00:00-17:59 (clock) are considered same calendar day as baseDate
+        // Only times that wrap from evening->morning need day increment
+        
+        const startDate = dateFromMinutesUTC(baseDate, startMidnight, false);
+        let endDate = dateFromMinutesUTC(baseDate, endMidnight, false);
+        
+        // If end position is before start position on slider, end wraps to next day
+        if (endMin < startMin) {
+            endDate.setUTCDate(endDate.getUTCDate() + 1);
+        }
+        // If start is in evening (before midnight on slider) and end is in morning (after midnight), add day to end
+        else if (startMin < (TRACK_LENGTH_MIN - START_OFFSET) && endMin >= (TRACK_LENGTH_MIN - START_OFFSET)) {
+            endDate.setUTCDate(endDate.getUTCDate() + 1);
+        }
+
+        const payload = { start: startDate.toISOString(), end: endDate.toISOString() };
+
+        fetch('/api/v1/sleep/', {
+            method: 'POST',
+            headers: {
+                'Content-Type': 'application/json',
+                'X-CSRFToken': '{{ csrf_token }}'
+            },
+            body: JSON.stringify(payload)
+        })
+        .then(res => res.json())
+        .then(data => {
+            if (data.duration) {
+                status.textContent = 'Sleep saved!';
+                // Compute duration formatting to match Duration: <H>h <MM>m
+                let durationMin = endMin - startMin;
+                if (durationMin <= 0) durationMin = endMin + TRACK_LENGTH_MIN - startMin;
+                const hours = Math.floor(durationMin / 60);
+                const minutes = durationMin % 60;
+                addedSleepEl.textContent = `Added sleep time: ${hours}h ${minutes.toString().padStart(2,'0')}m`;
+                logInfoContainer.style.display = 'block';
+                // Disable save to prevent duplicate submissions
+                document.getElementById('save_sleep').disabled = true;
+            } else {
+                status.textContent = 'Save error.';
+            }
+        })
+        .catch(() => {
+            status.textContent = 'API connection error.';
+        });
+    });
+
+    // Delete behavior unchanged
+    document.getElementById('delete_sleep').addEventListener('click', () => {
+        const currentDateStr = "{{ current_date }}";
+        const [day, monthStr, year] = currentDateStr.split(' ');
+        const monthNames = ["Jan","Feb","Mar","Apr","May","Jun","Jul","Aug","Sep","Oct","Nov","Dec"];
+        const month = monthNames.indexOf(monthStr) + 1;
+        const dateParam = `${year}-${month.toString().padStart(2,'0')}-${day.padStart(2,'0')}`;
+
+        fetch(`/api/v1/sleep/delete_day/?date=${dateParam}`, {
+            method: 'DELETE',
+            headers: { 'X-CSRFToken': '{{ csrf_token }}' }
+        })
+        .then(res => res.json())
+        .then(data => {
+            if (data.deleted > 0) {
+                status.textContent = `Deleted ${data.deleted} sleep log(s) for this day.`;
+                setTimeout(() => location.reload(), 800);
+            } else {
+                status.textContent = 'No sleep logs found for this day.';
+            }
+        })
+        .catch(() => {
+            status.textContent = 'API connection error.';
+        });
+    });
+
+    // Helper (preserve same formatting as before)
+    function toLocalISOString(date) {
+        const pad = n => n.toString().padStart(2, '0');
+        return `${date.getFullYear()}-${pad(date.getMonth() + 1)}-${pad(date.getDate())}T${pad(date.getHours())}:${pad(date.getMinutes())}:00`;
+    }
+
+    // Navigation helper preserved
+    window.navigateTo = function(dateStr) {
+        const url = new URL(window.location.href);
+        url.searchParams.set('start_date', dateStr);
+        window.location.href = url.toString();
+    };
+
+});
+</script>
+</div>
+
+{% include 'footer.html' %}
+</body>
+</html>

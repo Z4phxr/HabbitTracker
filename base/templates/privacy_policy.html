@@ -1,0 +1,170 @@
+{% load static %}
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <title>Privacy Policy - Rivio</title>
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <link rel="stylesheet" href="{% static 'style.css' %}">
+    <link rel="icon" href="{% static 'images/icon.png' %}" type="image/png">
+    <style>
+        p, li {
+            color: var(--color-text);
+        }
+        h1, h2, h3 {
+            color: var(--color-text-primary);
+        }
+        strong {
+            color: var(--color-text-primary);
+        }
+    </style>
+</head>
+<body style="background-image: url('{% static 'images/' %}{{ background_image }}');">
+{% include 'navbar.html' %}
+
+<div class="page-content">
+    <div class="wrapper" style="max-width: 800px; margin: 0 auto; padding: 40px;">
+        <h1>Privacy Policy</h1>
+        <p style="color: var(--color-text-muted); margin-bottom: 30px;">Last updated: February 2026</p>
+
+        <section style="margin-bottom: 40px;">
+            <h2 style="margin-top: 30px; margin-bottom: 15px;">Introduction</h2>
+            <p>
+                Rivio is a personal habit, sleep, and mood tracking application. We believe in your right to privacy.
+                This Privacy Policy explains how we collect, use, and protect your personal data when you use our application.
+            </p>
+            <p>
+                <strong>We do NOT:</strong> sell your data, show advertisements, track you for analytics, or share information 
+                with third parties. Your data is yours alone.
+            </p>
+        </section>
+
+        <section style="margin-bottom: 40px;">
+            <h2 style="margin-top: 30px; margin-bottom: 15px;">1. Data We Collect</h2>
+            <p>When you use Rivio, we collect the following information:</p>
+            <ul style="margin-left: 20px; line-height: 1.8;">
+                <li><strong>Email address</strong> - Used to create your account and for account recovery</li>
+                <li><strong>Nickname</strong> - Your display name in the app</li>
+                <li><strong>Password</strong> - Encrypted and securely stored, never sent in plain text</li>
+                <li><strong>Habits data</strong> - The habits you create and their tracking history</li>
+                <li><strong>Mood logs</strong> - Your mood entries and mood history</li>
+                <li><strong>Sleep data</strong> - Your sleep duration and sleep tracking history</li>
+            </ul>
+        </section>
+
+        <section style="margin-bottom: 40px;">
+            <h2 style="margin-top: 30px; margin-bottom: 15px;">2. How We Use Your Data</h2>
+            <p>We use your data exclusively to:</p>
+            <ul style="margin-left: 20px; line-height: 1.8;">
+                <li>Create and maintain your Rivio account</li>
+                <li>Store and sync your habit, mood, and sleep data across sessions</li>
+                <li>Enable app functionality (tracking, viewing history, statistics)</li>
+                <li>Authenticate your identity when you log in</li>
+                <li>Send critical account notifications (password reset, security alerts)</li>
+            </ul>
+            <p style="margin-top: 15px; padding: 15px; background: var(--color-hover-alt); border-radius: 8px;">
+                ✓ We do NOT use your data for marketing, analytics, or any other purpose.
+            </p>
+        </section>
+
+        <section style="margin-bottom: 40px;">
+            <h2 style="margin-top: 30px; margin-bottom: 15px;">3. Data Storage and Security</h2>
+            <p>
+                <strong>Encryption in Transit:</strong> All communication between your device and our servers uses HTTPS encryption. 
+                Your data is protected from interception.
+            </p>
+            <p style="margin-top: 15px;">
+                <strong>Encryption at Rest:</strong> Your password is hashed using industry-standard algorithms. 
+                We never store passwords in plain text.
+            </p>
+            <p style="margin-top: 15px;">
+                <strong>Server Security:</strong> Our servers use secure database configurations, regular security updates, 
+                and access controls to prevent unauthorized data access.
+            </p>
+            <p style="margin-top: 15px;">
+                <strong>Data Retention:</strong> Your data is stored only while your account is active. 
+                If you delete your account, all associated data is permanently removed from our servers.
+            </p>
+        </section>
+
+        <section style="margin-bottom: 40px;">
+            <h2 style="margin-top: 30px; margin-bottom: 15px;">4. Data Sharing</h2>
+            <p>
+                <strong>We do not share, sell, or trade your personal data with third parties.</strong>
+            </p>
+            <p style="margin-top: 15px;">
+                Your data belongs to you and remains private. We do not use it for research, 
+                marketing, or any external purposes without your explicit written consent.
+            </p>
+            <p style="margin-top: 15px;">
+                <strong>Legal Obligations:</strong> We may disclose information if required by law (e.g., court orders, 
+                government requests). We will notify you of such requests unless legally prohibited.
+            </p>
+        </section>
+
+        <section style="margin-bottom: 40px;">
+            <h2 style="margin-top: 30px; margin-bottom: 15px;">5. Your Rights</h2>
+            <p><strong>Account Deletion:</strong> You can delete your account anytime from the app settings. 
+                This will permanently remove all your data from our servers.</p>
+            <p style="margin-top: 15px;">
+                <strong>Data Access:</strong> You have the right to access and review your personal data. 
+                Contact us at <strong>rivio.app.help@gmail.com</strong> for data requests.
+            </p>
+            <p style="margin-top: 15px;">
+                <strong>Data Portability:</strong> You can export your data in a standard format. 
+                Contact us for assistance.
+            </p>
+            <p style="margin-top: 15px;">
+                <strong>Data Corrections:</strong> You can update your nickname and email address directly in your account settings.
+            </p>
+        </section>
+
+        <section style="margin-bottom: 40px;">
+            <h2 style="margin-top: 30px; margin-bottom: 15px;">6. Children's Privacy</h2>
+            <p>
+                Rivio is not intended for children under 13 years old. We do not knowingly collect data from children. 
+                If we discover that we have inadvertently collected data from a child under 13, 
+                we will delete that data immediately.
+            </p>
+            <p style="margin-top: 15px;">
+                Parents or guardians who believe their child has provided information to Rivio 
+                should contact us immediately at <strong>rivio.app.help@gmail.com</strong>.
+            </p>
+        </section>
+
+        <section style="margin-bottom: 40px;">
+            <h2 style="margin-top: 30px; margin-bottom: 15px;">7. Changes to This Policy</h2>
+            <p>
+                We may update this Privacy Policy to reflect changes in our practices or for other operational, 
+                legal, or regulatory reasons. We will notify you of material changes by updating the "Last updated" date at the top 
+                and, in some cases, by sending you an email notification.
+            </p>
+            <p style="margin-top: 15px;">
+                Your continued use of Rivio after changes constitute your acceptance of the updated Privacy Policy.
+            </p>
+        </section>
+
+        <section style="margin-bottom: 40px;">
+            <h2 style="margin-top: 30px; margin-bottom: 15px;">8. Contact Us</h2>
+            <p>If you have questions about this Privacy Policy or our privacy practices, please contact us:</p>
+            <p style="margin-top: 15px;">
+                <strong>Email:</strong> <a href="mailto:rivio.app.help@gmail.com" style="color: var(--color-text-primary); text-decoration: underline;">rivio.app.help@gmail.com</a>
+            </p>
+            <p>
+                We will respond to your inquiry within 14 days.
+            </p>
+        </section>
+
+        <section style="margin-bottom: 40px; padding: 20px; background: var(--color-card-alt); border-radius: 8px; border-left: 4px solid var(--color-text-primary);">
+            <h3 style="margin-top: 0;">Your Privacy Matters</h3>
+            <p style="margin-bottom: 0;">
+                At Rivio, we're committed to protecting your privacy and building trust. 
+                If you have any concerns or suggestions about how we handle your data, we'd love to hear from you.
+            </p>
+        </section>
+    </div>
+</div>
+
+{% include 'footer.html' %}
+</body>
+</html>

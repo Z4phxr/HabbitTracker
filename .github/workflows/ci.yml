@@ -1,0 +1,106 @@
+name: CI
+
+on:
+  push:
+    branches: [ main, first_deploy ]
+  pull_request:
+    branches: [ main ]
+
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    services:
+      postgres:
+        image: postgres:15
+        env:
+          POSTGRES_USER: postgres
+          POSTGRES_PASSWORD: ${{ secrets.POSTGRES_PASSWORD }}
+          POSTGRES_DB: habits_db
+        ports:
+          - 5432:5432
+        options: >-
+          --health-cmd "pg_isready -U postgres" --health-interval 10s --health-timeout 5s --health-retries 5
+    env:
+      POSTGRES_HOST: 127.0.0.1
+      POSTGRES_PORT: 5432
+      POSTGRES_DB: habits_db
+      POSTGRES_USER: postgres
+      POSTGRES_PASSWORD: ${{ secrets.POSTGRES_PASSWORD }}
+      SECRET_KEY: django-insecure-test-key-only-for-unit-tests-do-not-use-in-production
+    
+    steps:
+    - uses: actions/checkout@v4
+    
+    - name: Set up Python 3.11
+      uses: actions/setup-python@v4
+      with:
+        python-version: '3.11'
+    
+    - name: Cache dependencies
+      uses: actions/cache@v3
+      with:
+        path: ~/.cache/pip
+        key: ${{ runner.os }}-pip-${{ hashFiles('**/requirements.txt') }}
+        restore-keys: |
+          ${{ runner.os }}-pip-
+    
+    - name: Install dependencies
+      run: |
+        python -m pip install --upgrade pip
+        pip install -r requirements.txt -r requirements-dev.txt
+        pip install bandit pip-audit
+    
+    - name: Verify installation
+      run: |
+        pip list
+        python -c "import dj_database_url; print('dj_database_url imported successfully')"
+
+    - name: Ensure SECRET_KEY is set
+      shell: bash
+
+    - name: Ensure SECRET_KEY is set
+      shell: bash
+      run: |
+        if [ -n "${{ secrets.SECRET_KEY }}" ]; then
+          echo "Using SECRET_KEY from repository secrets"
+          echo "SECRET_KEY=${{ secrets.SECRET_KEY }}" >> $GITHUB_ENV
+        else
+          echo "No SECRET_KEY secret found; generating one for CI run"
+          echo "SECRET_KEY=$(python -c 'from django.core.management.utils import get_random_secret_key; print(get_random_secret_key())')" >> $GITHUB_ENV
+        fi
+    - name: Dependency vulnerability scan
+      run: |
+        pip-audit --desc
+      continue-on-error: false
+    
+    - name: Run migrations check
+      run: |
+        python manage.py makemigrations --check --dry-run
+      env:
+        DEBUG: 'True'
+        DATABASE_URL: 'sqlite:///db.sqlite3'
+        SECRET_KEY: django-insecure-test-key-only-for-unit-tests-do-not-use-in-production
+    
+    - name: Run Django checks
+      run: |
+        python manage.py check
+      env:
+        DEBUG: 'True'
+        DATABASE_URL: 'sqlite:///db.sqlite3'
+        SECRET_KEY: django-insecure-test-key-only-for-unit-tests-do-not-use-in-production
+    
+    - name: Run tests
+      run: |
+        python manage.py test
+      env:
+        DEBUG: 'True'
+        DATABASE_URL: 'sqlite:///db.sqlite3'
+        SECRET_KEY: django-insecure-test-key-only-for-unit-tests-do-not-use-in-production
+
+    - name: Run deploy checks
+      run: |
+        python manage.py check --deploy --fail-level WARNING
+      env:
+        DEBUG: 'False'
+        DATABASE_URL: 'sqlite:///db.sqlite3'
+        SECRET_KEY: django-insecure-test-key-only-for-unit-tests-do-not-use-in-production

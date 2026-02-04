@@ -1,0 +1,335 @@
+{% load static %}
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Dashboard - Rivio</title>
+    <link rel="stylesheet" href="{% static 'style.css' %}">
+    <link rel="icon" href="{% static 'images/icon.png' %}" type="image/png">
+    <style>
+        .dashboard-header {
+            text-align: center;
+            margin-bottom: 20px;
+            padding: 20px 0;
+        }
+
+        .dashboard-header h1 {
+            font-size: 32px;
+            font-weight: 700;
+            margin-bottom: 10px;
+            color: var(--color-text-primary);
+        }
+
+        .dashboard-header p {
+            font-size: 16px;
+            color: var(--color-text-muted);
+            max-width: 500px;
+            margin: 0 auto 30px;
+            line-height: 1.6;
+        }
+
+        .dashboard-wrapper {
+            max-width: 980px;
+            width: 100%;
+            text-align: left;
+        }
+
+        .dashboard-cards {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(160px, 1fr));
+            gap: 16px;
+            margin-bottom: 40px;
+        }
+
+        .card {
+            background: var(--color-card);
+            border-radius: 10px;
+            padding: 18px;
+            text-align: center;
+            border: 1px solid var(--color-border-light);
+            transition: transform 0.2s ease, box-shadow 0.2s ease;
+            text-decoration: none;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            gap: 6px;
+            color: var(--btn-text-default) !important;
+            cursor: pointer;
+            min-height: 90px;
+        }
+
+        .card:hover {
+            transform: translateY(-3px);
+            box-shadow: 0 6px 16px rgba(0, 0, 0, 0.1);
+        }
+
+        body.dark-theme .card:hover {
+            box-shadow: 0 6px 16px rgba(0, 0, 0, 0.3);
+        }
+
+        .card-title {
+            font-size: 18px;
+            font-weight: 600;
+            margin-bottom: 4px;
+            color: inherit;
+        }
+
+        .card-description {
+            font-size: 14px;
+            color: var(--btn-text-default);
+            opacity: 0.85;
+            line-height: 1.4;
+        }
+
+        .charts-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+            gap: 20px;
+            margin-bottom: 40px;
+        }
+
+        .chart-card {
+            background: var(--color-card);
+            border-radius: 12px;
+            padding: 20px;
+            border: 1px solid var(--color-border-light);
+        }
+
+        .chart-card h3 {
+            margin-top: 0;
+            margin-bottom: 12px;
+            font-size: 16px;
+            color: var(--color-text-primary);
+        }
+
+        .chart-canvas {
+            width: 100% !important;
+            max-height: 240px;
+        }
+
+        .tips-section {
+            background: var(--color-card);
+            border-radius: 12px;
+            padding: 25px;
+            border: 1px solid var(--color-border-light);
+            margin-top: 30px;
+        }
+
+        .tips-section h3 {
+            color: var(--color-text-primary);
+            margin-top: 0;
+            margin-bottom: 16px;
+            font-size: 18px;
+        }
+
+        .tips-section p {
+            color: var(--color-text-muted);
+            margin: 0 0 12px 0;
+            line-height: 1.6;
+            font-size: 14px;
+        }
+
+        .tips-section ul {
+            list-style: none;
+            padding: 0;
+            margin: 0;
+        }
+
+        .tips-section li {
+            color: var(--color-text-muted);
+            margin-bottom: 10px;
+            font-size: 14px;
+            padding-left: 24px;
+            position: relative;
+        }
+
+        .tips-section li:before {
+            content: "✓";
+            position: absolute;
+            left: 0;
+            color: #667eea;
+            font-weight: bold;
+        }
+
+        .stats-info {
+            text-align: center;
+            color: var(--color-text-muted);
+            font-size: 14px;
+            margin-top: 20px;
+            padding-top: 20px;
+            border-top: 1px solid var(--color-border-light);
+        }
+
+        .stats-info strong {
+            color: var(--color-text-primary);
+        }
+
+        @media (max-width: 768px) {
+            .dashboard-header h1 {
+                font-size: 24px;
+            }
+
+            .dashboard-cards {
+                grid-template-columns: repeat(auto-fit, minmax(140px, 1fr));
+                gap: 12px;
+            }
+
+            .card {
+                padding: 16px;
+                min-height: 80px;
+            }
+
+            .card-title {
+                font-size: 14px;
+            }
+
+            .card-description {
+                font-size: 11px;
+            }
+        }
+    </style>
+</head>
+<body style="background-image: url('{% static 'images/' %}{{ background_image }}');">
+    {% include 'navbar.html' %}
+    
+    <div class="page-content">
+        <div class="wrapper dashboard-wrapper">
+            <!-- Welcome Section -->
+            <div class="dashboard-header">
+                <h1>Welcome back, {{ user.username }}!</h1>
+                <p>Let’s continue building your daily rhythm.</p>
+            </div>
+
+            <!-- Quick Navigation Cards -->
+            <div class="dashboard-cards">
+                <!-- Habits Tracker -->
+                <a href="{% url 'tracker' section='habits' period='week' %}" class="card" data-gradient="{{ button_gradient }}">
+                    <div class="card-title">Habits</div>
+                    <div class="card-description">Track daily habits</div>
+                </a>
+
+                <!-- Mood Tracker -->
+                <a href="{% url 'tracker' section='mood' period='week' %}" class="card" data-gradient="{{ button_gradient }}">
+                    <div class="card-title">Mood</div>
+                    <div class="card-description">Monitor your mood</div>
+                </a>
+
+                <!-- Sleep Tracker -->
+                <a href="{% url 'tracker' section='sleep' period='week' %}" class="card" data-gradient="{{ button_gradient }}">
+                    <div class="card-title">Sleep</div>
+                    <div class="card-description">Track sleep patterns</div>
+                </a>
+
+                <!-- Edit Habits -->
+                <a href="{% url 'edit_habits' %}" class="card" data-gradient="{{ button_gradient }}">
+                    <div class="card-title">Manage</div>
+                    <div class="card-description">Edit your habits</div>
+                </a>
+            </div>
+
+            <!-- Weekly Charts -->
+            <div class="charts-grid">
+                <div class="chart-card">
+                    <h3>Sleep Hours (Last 7 Days)</h3>
+                    <canvas id="sleepChart" class="chart-canvas"></canvas>
+                </div>
+                <div class="chart-card">
+                    <h3>Mood (Last 7 Days)</h3>
+                    <canvas id="moodChart" class="chart-canvas"></canvas>
+                </div>
+            </div>
+
+            <!-- Tips Section -->
+            <div class="tips-section">
+                <h3 style="text-align: center;">Small steps today create real change tomorrow.</h3>
+                {% if habit_count %}
+                    <div class="stats-info">
+                        You're tracking <strong>{{ habit_count }}</strong> habit{{ habit_count|pluralize }}.
+                    </div>
+                {% else %}
+                    <div class="stats-info">
+                        Start by <a href="{% url 'edit_habits' %}" style="color: #667eea; text-decoration: none; font-weight: 600;">creating your first habit</a>.
+                    </div>
+                {% endif %}
+            </div>
+        </div>
+    </div>
+
+    {% include 'footer.html' %}
+    <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js"></script>
+    <script>
+        const labels = {{ chart_labels|safe }};
+        const sleepData = {{ sleep_series|safe }};
+        const moodData = {{ mood_series|safe }};
+
+        const sleepCtx = document.getElementById('sleepChart');
+        const moodCtx = document.getElementById('moodChart');
+
+        if (sleepCtx) {
+            new Chart(sleepCtx, {
+                type: 'bar',
+                data: {
+                    labels: labels,
+                    datasets: [{
+                        label: 'Hours of Sleep',
+                        data: sleepData,
+                        backgroundColor: 'rgba(102, 126, 234, 0.6)',
+                        borderColor: 'rgba(102, 126, 234, 1)',
+                        borderWidth: 1,
+                        borderRadius: 6
+                    }]
+                },
+                options: {
+                    responsive: true,
+                    maintainAspectRatio: false,
+                    scales: {
+                        y: {
+                            beginAtZero: true,
+                            suggestedMax: 10,
+                            ticks: { stepSize: 2 }
+                        }
+                    },
+                    plugins: {
+                        legend: { display: false }
+                    }
+                }
+            });
+        }
+
+        if (moodCtx) {
+            new Chart(moodCtx, {
+                type: 'line',
+                data: {
+                    labels: labels,
+                    datasets: [{
+                        label: 'Mood (1-10)',
+                        data: moodData,
+                        borderColor: 'rgba(92, 184, 92, 1)',
+                        backgroundColor: 'rgba(92, 184, 92, 0.2)',
+                        tension: 0.3,
+                        pointRadius: 4,
+                        pointHoverRadius: 6,
+                        spanGaps: false
+                    }]
+                },
+                options: {
+                    responsive: true,
+                    maintainAspectRatio: false,
+                    scales: {
+                        y: {
+                            beginAtZero: true,
+                            min: 0,
+                            max: 10,
+                            ticks: { stepSize: 2 }
+                        }
+                    },
+                    plugins: {
+                        legend: { display: false }
+                    }
+                }
+            });
+        }
+    </script>
+</body>
+</html>

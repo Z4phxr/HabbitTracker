@@ -1,0 +1,5 @@
+<div class="view-selector">
+    <a href="{% url 'tracker' section=active_section|default:'habits' period='day' %}" class="view-button {% if active_period == 'day' %}is-active{% endif %}" style="background: {{ button_gradient }};">Day</a>
+    <a href="{% url 'tracker' section=active_section|default:'habits' period='week' %}" class="view-button {% if active_period == 'week' %}is-active{% endif %}" style="background: {{ button_gradient }};">Week</a>
+    <a href="{% url 'tracker' section=active_section|default:'habits' period='month' %}" class="view-button {% if active_period == 'month' %}is-active{% endif %}" style="background: {{ button_gradient }};">Month</a>
+</div>

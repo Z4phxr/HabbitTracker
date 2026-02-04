@@ -1,0 +1,246 @@
+{% load static %}
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Settings - Rivio</title>
+    <link rel="stylesheet" href="{% static 'style.css' %}">
+    <link rel="icon" href="{% static 'images/icon.png' %}" type="image/png">
+    <style>
+        body.settings-page .page-content {
+            align-items: flex-start;
+        }
+
+        .settings-wrapper {
+            max-width: 900px;
+            width: 100%;
+            text-align: left;
+        }
+
+        .settings-container {
+            max-width: none;
+            margin: 0 auto;
+            padding: 0;
+        }
+
+        .settings-section {
+            margin-bottom: 40px;
+        }
+
+        .settings-section h2 {
+            font-size: 20px;
+            font-weight: 600;
+            margin-bottom: 20px;
+            color: var(--color-text-primary);
+        }
+
+        .settings-card {
+            background: var(--color-card);
+            border-radius: 12px;
+            padding: 20px;
+            border: 1px solid var(--color-border-light);
+        }
+
+        .danger-zone {
+            background: rgba(231, 76, 60, 0.05);
+            border: 1px solid rgba(231, 76, 60, 0.2);
+            border-radius: 12px;
+            padding: 25px;
+            text-align: center;
+        }
+
+        body.dark-theme .danger-zone {
+            background: rgba(231, 76, 60, 0.08);
+            border: 1px solid rgba(231, 76, 60, 0.3);
+        }
+
+        .danger-zone-warning {
+            color: #c0392b;
+            font-weight: 600;
+            font-size: 13px;
+            margin: 15px 0 10px 0;
+            padding: 10px;
+            background: rgba(192, 57, 43, 0.1);
+            border-radius: 6px;
+            border: 1px solid rgba(192, 57, 43, 0.25);
+        }
+
+        body.dark-theme .danger-zone-warning {
+            background: rgba(231, 76, 60, 0.15);
+            border: 1px solid rgba(231, 76, 60, 0.35);
+        }
+
+        .delete-account-btn {
+            background: linear-gradient(135deg, #e74c3c 0%, #c0392b 100%);
+            color: white;
+            border: none;
+            padding: 12px 24px;
+            border-radius: 8px;
+            font-weight: 600;
+            cursor: pointer;
+            font-size: 14px;
+            margin-top: 15px;
+            transition: transform 0.2s ease, box-shadow 0.2s ease;
+            text-decoration: none;
+            display: inline-block;
+        }
+
+        .delete-account-btn:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 8px 20px rgba(231, 76, 60, 0.3);
+        }
+
+        .delete-account-btn:active {
+            transform: translateY(0);
+        }
+
+        .account-info {
+            background: var(--color-card);
+            border-radius: 12px;
+            padding: 20px;
+            border: 1px solid var(--color-border-light);
+            margin-bottom: 30px;
+        }
+        .settings-link-card {
+            background: var(--color-card);
+            border-radius: 12px;
+            padding: 20px;
+            border: 1px solid var(--color-border-light);
+            margin-bottom: 20px;
+            transition: transform 0.2s ease, box-shadow 0.2s ease;
+        }
+
+        .settings-link-card:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 4px 12px rgba(0, 0, 0, 0.1);
+        }
+
+        body.dark-theme .settings-link-card:hover {
+            box-shadow: 0 4px 12px rgba(0, 0, 0, 0.2);
+        }
+
+        .settings-link-card a {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            text-decoration: none;
+            color: var(--color-text-primary);
+        }
+
+        .settings-link-card h3 {
+            margin: 0 0 6px 0;
+            font-size: 16px;
+            font-weight: 600;
+            color: var(--color-text-primary);
+        }
+
+        .settings-link-card p {
+            margin: 0;
+            font-size: 13px;
+            color: var(--color-text-muted);
+        }
+
+        .settings-link-card .arrow {
+            font-size: 20px;
+            color: var(--color-text-muted);
+        }
+        .info-row {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 12px 0;
+            border-bottom: 1px solid var(--color-border-light);
+        }
+
+        .info-row:last-child {
+            border-bottom: none;
+        }
+
+        .info-label {
+            color: var(--color-text-muted);
+            font-size: 14px;
+            font-weight: 600;
+        }
+
+        .info-value {
+            color: var(--color-text-primary);
+            font-size: 14px;
+        }
+
+        @media (max-width: 600px) {
+            .settings-wrapper {
+                padding: 0;
+            }
+
+            .settings-section h2 {
+                font-size: 18px;
+            }
+
+            .settings-card,
+            .account-info,
+            .danger-zone {
+                padding: 15px;
+            }
+
+            .info-row {
+                flex-direction: column;
+                align-items: flex-start;
+                gap: 8px;
+            }
+        }
+    </style>
+</head>
+<body class="settings-page" style="background-image: url('{% static 'images/' %}{{ background_image }}');">
+    {% include 'navbar.html' %}
+    
+    <div class="page-content">
+        <div class="wrapper settings-wrapper">
+            <div class="settings-container">
+            <!-- Page Title -->
+            <div class="settings-section">
+                <h2>Account Settings</h2>
+            </div>
+
+            <!-- Account Information -->
+            <div class="account-info">
+                <h3 style="margin-top: 0; color: var(--color-text-primary); font-size: 16px;">Your Account</h3>
+                <div class="info-row">
+                    <div class="info-label">Username</div>
+                    <div class="info-value">{{ user.username }}</div>
+                </div>
+                <div class="info-row">
+                    <div class="info-label">Email</div>
+                    <div class="info-value">{{ user.email }}</div>
+                </div>
+                <div class="info-row">
+                    <div class="info-label">Member Since</div>
+                    <div class="info-value">{{ user.date_joined|date:"M d, Y" }}</div>
+                </div>
+            </div>
+
+            <!-- Appearance Settings Link -->
+            <div class="settings-link-card">
+                <a href="{% url 'settings_appearance' %}">
+                    <div>
+                        <h3>Appearance</h3>
+                        <p>Customize your background theme</p>
+                    </div>
+                    <div class="arrow">→</div>
+                </a>
+            </div>
+
+            <!-- Danger Zone -->
+            <div class="danger-zone">
+                <div class="danger-zone-warning">
+                    ⚠️ This action cannot be undone.
+                </div>
+                <a href="{% url 'delete_account' %}" class="delete-account-btn">Delete My Account</a>
+            </div>
+            </div>
+        </div>
+    </div>
+
+    {% include 'footer.html' %}
+</body>
+</html>

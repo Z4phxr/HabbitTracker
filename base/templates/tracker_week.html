@@ -1,0 +1,70 @@
+{% load static %}
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <title>Rivio – Habbit Tracker (Weekly)</title>
+    <link rel="stylesheet" href="{% static 'style.css' %}">
+    <link rel="stylesheet" href="{% static 'tracker-dynamic.css' %}">
+    <link rel="icon" href="{% static 'images/icon.png' %}" type="image/png">
+    <style>
+        .cell.active {
+            background: {{ button_gradient }};
+        }
+    </style>
+</head>
+<body class="has-background" style="background-image: url('{% static 'images/' %}{{ background_image }}');">
+{% csrf_token %}
+{% include 'navbar.html' %}
+<div class="page-content">
+<div class="wrapper">
+    {% include "menu.html" %}
+    <div class="navigation" role="navigation" aria-label="Week navigation">
+        <img src="{% static 'images/arrow_l.png' %}" alt="Previous week" class="nav-arrow" data-date="{{ prev_start|date:'Y-m-d' }}" />
+        <div class="week-display">
+            {{ days.0|date:"d M Y" }} - {{ days|last|date:"d M Y" }}
+        </div>
+        <img src="{% static 'images/arrow_r.png' %}" alt="Next week" class="nav-arrow" data-date="{{ next_start|date:'Y-m-d' }}" />
+    </div>
+
+    <table>
+        <thead>
+            <tr>
+                <th>Habit</th>
+                {% for day in days %}
+                    <th class="clickable-day" data-date="{{ day|date:'Y-m-d' }}">
+                        <div>{{ day|date:"D" }}</div>
+                        <div>{{ day|date:"d/m" }}</div>
+                    </th>
+                {% endfor %}
+            </tr>
+        </thead>
+        <tbody>
+            {% for habit in habits %}
+                <tr>
+                    <td>{{ habit.name }}</td>
+                    {% for day in days %}
+                        <td>
+                            <div class="cell"
+                                 data-habit="{{ habit.id }}"
+                                 data-date="{{ day|date:'Y-m-d' }}">
+                            </div>
+                        </td>
+                    {% endfor %}
+                </tr>
+            {% endfor %}
+        </tbody>
+    </table>
+</div>
+
+</div>
+</div>
+
+<script src="{% static 'tracker.js' %}"></script>
+<script>
+    window.trackerApp.setLogDict({{ log_dict_json|safe }});
+</script>
+
+{% include 'footer.html' %}
+</body>
+</html>

@@ -1,0 +1,48 @@
+{% load static %}
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <title>Rivio – Habbit Tracker (Daily)</title>
+    <link rel="stylesheet" href="{% static 'style.css' %}">
+    <link rel="stylesheet" href="{% static 'tracker-dynamic.css' %}">
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700&display=swap" rel="stylesheet">
+    <link rel="icon" href="{% static 'images/icon.png' %}" type="image/png">
+
+</head>
+<body class="has-background" style="background-image: url('{% static 'images/' %}{{ background_image }}');">
+{% csrf_token %}
+{% include 'navbar.html' %}
+<div class="page-content">
+
+   <div class="wrapper">
+        {% include "menu.html" %}
+        <h1>{{motto}}</h1>
+
+        <div class="navigation" role="navigation" aria-label="Day navigation">
+            <img src="{% static 'images/arrow_l.png' %}" alt="Previous day" class="nav-arrow" data-date="{{ prev_start|date:'Y-m-d' }}" />
+            <div class="date-display">{{ days.0|date:"l, j F Y" }}</div>
+            <img src="{% static 'images/arrow_r.png' %}" alt="Next day" class="nav-arrow" data-date="{{ next_start|date:'Y-m-d' }}" />
+        </div>
+
+        <div class="habits-list">
+            {% for habit in habits %}
+                <div class="habit-item"
+                     data-habit="{{ habit.id }}"
+                     data-date="{{ days.0|date:'Y-m-d' }}">
+                    {{ habit.name }}
+                </div>
+            {% endfor %}
+        </div>
+    </div>
+
+    </div>
+
+    <script src="{% static 'tracker.js' %}"></script>
+    <script>
+        window.trackerApp.setLogDict({{ log_dict_json|safe }});
+    </script>
+    
+    {% include 'footer.html' %}
+</body>
+</html>
