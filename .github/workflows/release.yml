@@ -1,0 +1,66 @@
+name: Create Release
+
+on:
+  push:
+    tags:
+      - 'v*'
+
+permissions:
+  contents: write
+
+jobs:
+  release:
+    name: Create GitHub Release
+    runs-on: ubuntu-latest
+    
+    steps:
+      - name: Checkout code
+        uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      
+      - name: Get version from tag
+        id: get_version
+        run: echo "VERSION=${GITHUB_REF#refs/tags/}" >> $GITHUB_OUTPUT
+      
+      - name: Generate release notes
+        id: release_notes
+        run: |
+          # Extract version without 'v' prefix for title
+          VERSION="${{ steps.get_version.outputs.VERSION }}"
+          VERSION_NUMBER="${VERSION#v}"
+          
+          # Create release notes header
+          echo "RELEASE_TITLE=Rivio Backend ${VERSION}" >> $GITHUB_OUTPUT
+          
+          # Get previous tag for changelog
+          PREVIOUS_TAG=$(git describe --abbrev=0 --tags $(git rev-list --tags --skip=1 --max-count=1) 2>/dev/null || echo "")
+          
+          if [ -z "$PREVIOUS_TAG" ]; then
+            echo "First release - no previous tag found"
+            COMMIT_LOG=$(git log --pretty=format:"* %s (%h)" --no-merges)
+          else
+            echo "Generating changelog from ${PREVIOUS_TAG} to ${VERSION}"
+            COMMIT_LOG=$(git log ${PREVIOUS_TAG}..HEAD --pretty=format:"* %s (%h)" --no-merges)
+          fi
+          
+          # Save commit log to file for release body
+          echo "$COMMIT_LOG" > release_notes.txt
+      
+      - name: Create GitHub Release
+        uses: softprops/action-gh-release@v1
+        with:
+          name: ${{ steps.release_notes.outputs.RELEASE_TITLE }}
+          body_path: release_notes.txt
+          draft: false
+          prerelease: false
+          generate_release_notes: true
+          fail_on_unmatched_files: false
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+      
+      - name: Release summary
+        run: |
+          echo "Release created successfully!"
+          echo "Version: ${{ steps.get_version.outputs.VERSION }}"
+          echo "Release URL: https://github.com/${{ github.repository }}/releases/tag/${{ steps.get_version.outputs.VERSION }}"
