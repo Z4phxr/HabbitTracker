@@ -2,8 +2,10 @@ from django.db import migrations
 
 
 def forwards_func(apps, schema_editor):
-    UserAppearance = apps.get_model('base', 'UserAppearance')
-    UserAppearance.objects.filter(background_key='brown').update(background_key='burgundy')
+    UserAppearance = apps.get_model("base", "UserAppearance")
+    UserAppearance.objects.filter(background_key="brown").update(
+        background_key="burgundy"
+    )
 
 
 def reverse_func(apps, schema_editor):
@@ -13,7 +15,7 @@ def reverse_func(apps, schema_editor):
 class Migration(migrations.Migration):
 
     dependencies = [
-        ('base', '0005_migrate_theme_data'),
+        ("base", "0005_migrate_theme_data"),
     ]
 
     operations = [
