@@ -4,7 +4,7 @@
 
 [![Tests](https://img.shields.io/badge/tests-148%20passing-brightgreen)](https://github.com)
 [![Coverage](https://img.shields.io/badge/coverage-85%25-green)](https://github.com)
-[![Django](https://img.shields.io/badge/Django-5.2.11-green)](https://www.djangoproject.com/)
+[![Django](https://img.shields.io/badge/Django-5.2.12-green)](https://www.djangoproject.com/)
 [![Python](https://img.shields.io/badge/Python-3.11-blue)](https://www.python.org/)
 [![Docker](https://img.shields.io/badge/Docker-Ready-blue)](https://www.docker.com/)
 [![License](https://img.shields.io/badge/license-MIT-blue.svg)](LICENSE)

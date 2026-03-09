@@ -554,8 +554,3 @@ if SENTRY_DSN:
     except ImportError:
         # Sentry SDK not installed, skip error tracking
         pass
-
-# Default primary key field type
-# https://docs.djangoproject.com/en/5.2/ref/settings/#default-auto-field
-
-DEFAULT_AUTO_FIELD = "django.db.models.BigAutoField"
