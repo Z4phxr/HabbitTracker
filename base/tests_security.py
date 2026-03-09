@@ -94,6 +94,7 @@ class CORSSecurityTestCase(TestCase):
             self.assertFalse(getattr(settings, "CORS_ALLOW_ALL_ORIGINS", False))
 
 
+@override_settings(RATELIMIT_ENABLE=False)
 class CSRFProtectionTestCase(TestCase):
     """Test CSRF protection on POST forms."""
 
@@ -119,13 +120,21 @@ class CSRFProtectionTestCase(TestCase):
 
     def test_login_with_csrf_succeeds(self):
         """Test that login with CSRF token works."""
-        # First GET to obtain CSRF token
-        response = self.client.get(reverse("login"))
+        client = Client(enforce_csrf_checks=True)
+        # First GET to obtain CSRF token cookie
+        response = client.get(reverse("login"))
         self.assertEqual(response.status_code, 200)
+        csrf_token = response.cookies.get("csrftoken")
+        self.assertIsNotNone(csrf_token, "Django must set a csrftoken cookie on GET")
 
-        # POST with CSRF token from cookies (Django test client handles this automatically)
-        response = self.client.post(
-            reverse("login"), {"username": "csrfuser", "password": "TestPass123!"}
+        # POST with explicit CSRF token - must succeed (200 or 302), not 403
+        response = client.post(
+            reverse("login"),
+            {
+                "username": "csrfuser",
+                "password": "TestPass123!",
+                "csrfmiddlewaretoken": csrf_token.value,
+            },
         )
         # Should redirect to tracker (302) or show form again (200)
         self.assertIn(response.status_code, [200, 302])

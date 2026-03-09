@@ -65,6 +65,12 @@ class TokenVerifySerializer(serializers.Serializer):
     pass
 
 
+class DeleteAccountSerializer(serializers.Serializer):
+    """Serializer for account deletion — accepts an optional refresh token to blacklist."""
+
+    refresh_token = serializers.CharField(required=False, allow_blank=True)
+
+
 # Model Serializers
 
 

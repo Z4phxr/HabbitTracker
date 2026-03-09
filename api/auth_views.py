@@ -24,9 +24,9 @@ from rest_framework.throttling import AnonRateThrottle
 from rest_framework_simplejwt.exceptions import TokenError
 from rest_framework_simplejwt.tokens import RefreshToken
 
-from .serializers import (LoginSerializer, LogoutSerializer,
-                          RefreshTokenSerializer, RegisterSerializer,
-                          TokenVerifySerializer)
+from .serializers import (DeleteAccountSerializer, LoginSerializer,
+                          LogoutSerializer, RefreshTokenSerializer,
+                          RegisterSerializer, TokenVerifySerializer)
 
 
 class AuthRateThrottle(AnonRateThrottle):
@@ -298,6 +298,7 @@ class DeleteAccountView(GenericAPIView):
     """
 
     permission_classes = [IsAuthenticated]
+    serializer_class = DeleteAccountSerializer
 
     def delete(self, request):
         """
