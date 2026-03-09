@@ -123,7 +123,7 @@ function toggleCell(elem) {
     
     elem.classList.toggle('active');
 
-    fetch("/api/habits/toggle/", {
+    fetch("/api/v1/habits/toggle/", {
         method: "POST",
         headers: {
             "Content-Type": "application/json",
@@ -147,7 +147,7 @@ function toggleDone(el) {
 
     el.classList.toggle("done");
 
-    fetch("/api/habits/toggle/", {
+    fetch("/api/v1/habits/toggle/", {
         method: "POST",
         headers: {
             "Content-Type": "application/json",
