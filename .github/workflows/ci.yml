@@ -14,7 +14,7 @@ jobs:
         image: postgres:15
         env:
           POSTGRES_USER: postgres
-          POSTGRES_PASSWORD: ${{ secrets.POSTGRES_PASSWORD }}
+          POSTGRES_PASSWORD: ${{ secrets.POSTGRES_PASSWORD || 'ci_postgres_password' }}
           POSTGRES_DB: habits_db
         ports:
           - 5432:5432
@@ -25,8 +25,7 @@ jobs:
       POSTGRES_PORT: 5432
       POSTGRES_DB: habits_db
       POSTGRES_USER: postgres
-      POSTGRES_PASSWORD: ${{ secrets.POSTGRES_PASSWORD }}
-      SECRET_KEY: django-insecure-test-key-only-for-unit-tests-do-not-use-in-production
+      POSTGRES_PASSWORD: ${{ secrets.POSTGRES_PASSWORD || 'ci_postgres_password' }}
     
     steps:
     - uses: actions/checkout@v4
@@ -54,9 +53,6 @@ jobs:
       run: |
         pip list
         python -c "import dj_database_url; print('dj_database_url imported successfully')"
-
-    - name: Ensure SECRET_KEY is set
-      shell: bash
 
     - name: Ensure SECRET_KEY is set
       shell: bash
@@ -103,4 +99,4 @@ jobs:
       env:
         DEBUG: 'False'
         DATABASE_URL: 'sqlite:///db.sqlite3'
-        SECRET_KEY: django-insecure-test-key-only-for-unit-tests-do-not-use-in-production
+        SECRET_KEY: ${{ secrets.SECRET_KEY || env.SECRET_KEY }}

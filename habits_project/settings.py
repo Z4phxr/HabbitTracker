@@ -10,25 +10,26 @@ For the full list of settings and their values, see
 https://docs.djangoproject.com/en/5.2/ref/settings/
 """
 
-from pathlib import Path
 import os
 import sys
+from pathlib import Path
+
 import dj_database_url
-from django.core.exceptions import ImproperlyConfigured
 import environ
+from django.core.exceptions import ImproperlyConfigured
 
 # Build paths inside the project like this: BASE_DIR / 'subdir'.
 BASE_DIR = Path(__file__).resolve().parent.parent
 
 # Detect if running tests
-TESTING = 'test' in sys.argv
+TESTING = "test" in sys.argv
 
 # Load environment variables from a local .env file (if present)
 # Uses django-environ which is already listed in requirements.txt
 env = environ.Env(
     DEBUG=(bool, True),
 )
-env_file = BASE_DIR / '.env'
+env_file = BASE_DIR / ".env"
 if env_file.exists():
     environ.Env.read_env(str(env_file))
 
@@ -40,21 +41,21 @@ if env_file.exists():
 # SECRET_KEY is REQUIRED - no fallback for security
 # For tests, we use a dedicated test key
 if TESTING:
-    SECRET_KEY = 'django-insecure-test-key-only-for-unit-tests-do-not-use-in-production'
+    SECRET_KEY = "django-insecure-test-key-only-for-unit-tests-do-not-use-in-production"
 else:
     # Prefer .env / environment variable using django-environ
-    SECRET_KEY = env('SECRET_KEY', default=None)
+    SECRET_KEY = env("SECRET_KEY", default=None)
     if not SECRET_KEY:
         raise ImproperlyConfigured(
-            'SECRET_KEY environment variable is required. '
-            'Please set SECRET_KEY in your environment variables or create a .env file with SECRET_KEY. '
+            "SECRET_KEY environment variable is required. "
+            "Please set SECRET_KEY in your environment variables or create a .env file with SECRET_KEY. "
             'Generate a secure key using: python -c "from django.core.management.utils import get_random_secret_key; print(get_random_secret_key())"'
         )
 
 # SECURITY WARNING: don't run with debug turned on in production!
 # Default to DEBUG=True for local development unless explicitly overridden
 # Production should set the environment variable `DEBUG=False`.
-DEBUG = env.bool('DEBUG', default=True)
+DEBUG = env.bool("DEBUG", default=True)
 
 # Check if django-debug-toolbar is available (only in dev environments)
 # Used to conditionally enable debug toolbar features
@@ -62,90 +63,89 @@ HAS_DEBUG_TOOLBAR = False
 if DEBUG and not TESTING:
     try:
         import debug_toolbar  # noqa: F401
+
         HAS_DEBUG_TOOLBAR = True
     except ImportError:
         pass  # debug_toolbar not installed, will skip it
 
 # Parse ALLOWED_HOSTS and add testserver for testing
-ALLOWED_HOSTS = os.environ.get('ALLOWED_HOSTS', 'localhost,127.0.0.1').split(',')
-if 'testserver' not in ALLOWED_HOSTS:
-    ALLOWED_HOSTS.append('testserver')
+ALLOWED_HOSTS = os.environ.get("ALLOWED_HOSTS", "localhost,127.0.0.1").split(",")
+if "testserver" not in ALLOWED_HOSTS:
+    ALLOWED_HOSTS.append("testserver")
 
 # CSRF trusted origins (required for production)
 # Configure via environment variable CSRF_TRUSTED_ORIGINS (comma-separated)
 # Example: CSRF_TRUSTED_ORIGINS=https://yourdomain.com,https://www.yourdomain.com
 CSRF_TRUSTED_ORIGINS = [
-    origin.strip() 
-    for origin in os.environ.get('CSRF_TRUSTED_ORIGINS', '').split(',') 
+    origin.strip()
+    for origin in os.environ.get("CSRF_TRUSTED_ORIGINS", "").split(",")
     if origin.strip()
 ]
 
 # Application definition
 
 INSTALLED_APPS = [
-    'django.contrib.admin',
-    'django.contrib.auth',
-    'django.contrib.contenttypes',
-    'django.contrib.sessions',
-    'django.contrib.messages',
-    'django.contrib.staticfiles',
-
+    "django.contrib.admin",
+    "django.contrib.auth",
+    "django.contrib.contenttypes",
+    "django.contrib.sessions",
+    "django.contrib.messages",
+    "django.contrib.staticfiles",
     # Third party apps
-    'rest_framework',
-    'rest_framework_simplejwt',  # JWT authentication
-    'rest_framework_simplejwt.token_blacklist',  # JWT token blacklist for logout
-    'corsheaders',
-    'drf_spectacular',  # API documentation
-    'auditlog',  # Audit logging for critical operations
-
+    "rest_framework",
+    "rest_framework_simplejwt",  # JWT authentication
+    "rest_framework_simplejwt.token_blacklist",  # JWT token blacklist for logout
+    "corsheaders",
+    "drf_spectacular",  # API documentation
+    "auditlog",  # Audit logging for critical operations
     # Local apps
-    'base',
-    'api',
+    "base",
+    "api",
 ]
 
 # Django Debug Toolbar - only in development with DEBUG=True and if installed
 if HAS_DEBUG_TOOLBAR:
-    INSTALLED_APPS.append('debug_toolbar')
+    INSTALLED_APPS.append("debug_toolbar")
 
 MIDDLEWARE = [
-    'django.middleware.security.SecurityMiddleware',
-    'whitenoise.middleware.WhiteNoiseMiddleware',  # Serve static files
-    'csp.middleware.CSPMiddleware',  # Content Security Policy
-    'corsheaders.middleware.CorsMiddleware',
-    'django.contrib.sessions.middleware.SessionMiddleware',
-    'django.middleware.common.CommonMiddleware',
-    'django.middleware.csrf.CsrfViewMiddleware',
-    'django.contrib.auth.middleware.AuthenticationMiddleware',
-    'django.contrib.messages.middleware.MessageMiddleware',
-    'django.middleware.clickjacking.XFrameOptionsMiddleware',
-    'auditlog.middleware.AuditlogMiddleware',  # Audit logging
-    'base.middleware.ratelimit_exception_handler',  # Handle rate limit exceptions
+    "django.middleware.security.SecurityMiddleware",
+    "whitenoise.middleware.WhiteNoiseMiddleware",  # Serve static files
+    "csp.middleware.CSPMiddleware",  # Content Security Policy
+    "corsheaders.middleware.CorsMiddleware",
+    "django.contrib.sessions.middleware.SessionMiddleware",
+    "django.middleware.common.CommonMiddleware",
+    "django.middleware.csrf.CsrfViewMiddleware",
+    "django.contrib.auth.middleware.AuthenticationMiddleware",
+    "django.contrib.messages.middleware.MessageMiddleware",
+    "django.middleware.clickjacking.XFrameOptionsMiddleware",
+    "auditlog.middleware.AuditlogMiddleware",  # Audit logging
+    "base.middleware.ratelimit_exception_handler",  # Handle rate limit exceptions
 ]
 
 # Add Debug Toolbar middleware only in development and if installed
 if HAS_DEBUG_TOOLBAR:
-    MIDDLEWARE.insert(0, 'debug_toolbar.middleware.DebugToolbarMiddleware')
+    MIDDLEWARE.insert(0, "debug_toolbar.middleware.DebugToolbarMiddleware")
 
-ROOT_URLCONF = 'habits_project.urls'
+ROOT_URLCONF = "habits_project.urls"
 
 TEMPLATES = [
     {
-        'BACKEND': 'django.template.backends.django.DjangoTemplates',
-        'DIRS': [BASE_DIR / 'templates'],
-        'APP_DIRS': True,
-        'OPTIONS': {
-            'context_processors': [
-                'django.template.context_processors.debug',
-                'django.template.context_processors.request',
-                'django.contrib.auth.context_processors.auth',
-                'django.contrib.messages.context_processors.messages',
-                'base.context_processors.appearance_context',  # Appearance settings
+        "BACKEND": "django.template.backends.django.DjangoTemplates",
+        "DIRS": [BASE_DIR / "templates"],
+        "APP_DIRS": True,
+        "OPTIONS": {
+            "context_processors": [
+                "django.template.context_processors.debug",
+                "django.template.context_processors.request",
+                "django.contrib.auth.context_processors.auth",
+                "django.contrib.messages.context_processors.messages",
+                "base.context_processors.appearance_context",  # Appearance settings
             ],
         },
     },
 ]
 
-WSGI_APPLICATION = 'habits_project.wsgi.application'
+WSGI_APPLICATION = "habits_project.wsgi.application"
 
 
 # Database
@@ -155,16 +155,16 @@ WSGI_APPLICATION = 'habits_project.wsgi.application'
 if TESTING:
     # Always use SQLite for tests for speed and simplicity
     DATABASES = {
-        'default': {
-            'ENGINE': 'django.db.backends.sqlite3',
-            'NAME': ':memory:',  # In-memory database for faster tests
+        "default": {
+            "ENGINE": "django.db.backends.sqlite3",
+            "NAME": ":memory:",  # In-memory database for faster tests
         }
     }
-elif os.environ.get('DATABASE_URL') and not DEBUG:
+elif os.environ.get("DATABASE_URL") and not DEBUG:
     # Use DATABASE_URL if provided (Railway, Heroku, etc.) and we're not in DEBUG.
     # This prevents attempting to connect to remote DB hosts during local development.
     DATABASES = {
-        'default': dj_database_url.config(
+        "default": dj_database_url.config(
             default=f'sqlite:///{BASE_DIR / "db.sqlite3"}',
             conn_max_age=600,
             conn_health_checks=True,
@@ -173,34 +173,37 @@ elif os.environ.get('DATABASE_URL') and not DEBUG:
 # If explicit POSTGRES_* vars are provided and we're running in production (DEBUG=False),
 # prefer PostgreSQL. This avoids attempting to connect to Docker host names like "db"
 # when running the dev server locally with DEBUG=True.
-elif os.environ.get('POSTGRES_DB') and not DEBUG:
+elif os.environ.get("POSTGRES_DB") and not DEBUG:
     # Use explicit PostgreSQL env vars (CI/CD, Docker)
     # Read user and coerce away from unsafe defaults like 'root' in non-testing runs.
-    _pg_user = os.environ.get('POSTGRES_USER', 'postgres')
-    if _pg_user == 'root' and not TESTING:
+    _pg_user = os.environ.get("POSTGRES_USER", "postgres")
+    if _pg_user == "root" and not TESTING:
         # Coerce to the conventional postgres role and emit a warning so CI doesn't fail
         import warnings
-        warnings.warn("POSTGRES_USER is set to 'root'; using 'postgres' instead for safety.")
-        _pg_user = 'postgres'
+
+        warnings.warn(
+            "POSTGRES_USER is set to 'root'; using 'postgres' instead for safety."
+        )
+        _pg_user = "postgres"
 
     DATABASES = {
-        'default': {
-            'ENGINE': 'django.db.backends.postgresql',
-            'NAME': os.environ.get('POSTGRES_DB'),
-            'USER': _pg_user,
-            'PASSWORD': os.environ.get('POSTGRES_PASSWORD', 'postgres'),
-            'HOST': os.environ.get('POSTGRES_HOST', 'localhost'),
-            'PORT': os.environ.get('POSTGRES_PORT', '5432'),
-            'CONN_MAX_AGE': 600,
-            'CONN_HEALTH_CHECKS': True,
+        "default": {
+            "ENGINE": "django.db.backends.postgresql",
+            "NAME": os.environ.get("POSTGRES_DB"),
+            "USER": _pg_user,
+            "PASSWORD": os.environ.get("POSTGRES_PASSWORD", "postgres"),
+            "HOST": os.environ.get("POSTGRES_HOST", "localhost"),
+            "PORT": os.environ.get("POSTGRES_PORT", "5432"),
+            "CONN_MAX_AGE": 600,
+            "CONN_HEALTH_CHECKS": True,
         }
     }
 else:
     # Fallback to SQLite for local development
     DATABASES = {
-        'default': {
-            'ENGINE': 'django.db.backends.sqlite3',
-            'NAME': BASE_DIR / 'db.sqlite3',
+        "default": {
+            "ENGINE": "django.db.backends.sqlite3",
+            "NAME": BASE_DIR / "db.sqlite3",
         }
     }
 
@@ -209,9 +212,9 @@ else:
 # https://docs.djangoproject.com/en/5.2/topics/cache/
 # Required for rate limiting (django-ratelimit and DRF throttling)
 CACHES = {
-    'default': {
-        'BACKEND': 'django.core.cache.backends.locmem.LocMemCache',
-        'LOCATION': 'unique-snowflake',
+    "default": {
+        "BACKEND": "django.core.cache.backends.locmem.LocMemCache",
+        "LOCATION": "unique-snowflake",
     }
 }
 
@@ -221,16 +224,16 @@ CACHES = {
 
 AUTH_PASSWORD_VALIDATORS = [
     {
-        'NAME': 'django.contrib.auth.password_validation.UserAttributeSimilarityValidator',
+        "NAME": "django.contrib.auth.password_validation.UserAttributeSimilarityValidator",
     },
     {
-        'NAME': 'django.contrib.auth.password_validation.MinimumLengthValidator',
+        "NAME": "django.contrib.auth.password_validation.MinimumLengthValidator",
     },
     {
-        'NAME': 'django.contrib.auth.password_validation.CommonPasswordValidator',
+        "NAME": "django.contrib.auth.password_validation.CommonPasswordValidator",
     },
     {
-        'NAME': 'django.contrib.auth.password_validation.NumericPasswordValidator',
+        "NAME": "django.contrib.auth.password_validation.NumericPasswordValidator",
     },
 ]
 
@@ -238,7 +241,7 @@ AUTH_PASSWORD_VALIDATORS = [
 # Internationalization
 # https://docs.djangoproject.com/en/5.2/topics/i18n/
 
-LANGUAGE_CODE = 'en-us'
+LANGUAGE_CODE = "en-us"
 
 # Timezone configuration for GLOBAL DEPLOYMENT
 # Keep TIME_ZONE = 'UTC' for Railway deployment with international users
@@ -247,12 +250,12 @@ LANGUAGE_CODE = 'en-us'
 #   - Frontend JavaScript automatically converts to user's local timezone
 #   - Avoids bugs when users are in different timezones
 #   - Industry best practice for web applications
-# 
+#
 # HOW IT WORKS:
 #   - Server stores everything in UTC
 #   - Browser's Date objects use user's local timezone automatically
 #   - toISOString() sends UTC, user sees local time in UI
-TIME_ZONE = 'UTC'
+TIME_ZONE = "UTC"
 
 USE_I18N = True
 
@@ -263,14 +266,14 @@ USE_TZ = True
 
 # Static files (CSS, JavaScript, Images)
 # https://docs.djangoproject.com/en/5.2/howto/static-files/
-STATIC_URL = '/static/'
-STATIC_ROOT = os.path.join(BASE_DIR, 'staticfiles')
-STATICFILES_DIRS = [os.path.join(BASE_DIR, 'base/static')]
-STATICFILES_STORAGE = 'whitenoise.storage.CompressedStaticFilesStorage'
+STATIC_URL = "/static/"
+STATIC_ROOT = os.path.join(BASE_DIR, "staticfiles")
+STATICFILES_DIRS = [os.path.join(BASE_DIR, "base/static")]
+STATICFILES_STORAGE = "whitenoise.storage.CompressedStaticFilesStorage"
 
 # Media files (optional, for user uploads)
-MEDIA_URL = '/media/'
-MEDIA_ROOT = os.path.join(BASE_DIR, 'media')
+MEDIA_URL = "/media/"
+MEDIA_ROOT = os.path.join(BASE_DIR, "media")
 
 # File upload settings (security)
 # Limit upload size to 5MB to prevent DoS attacks
@@ -281,7 +284,7 @@ FILE_UPLOAD_MAX_MEMORY_SIZE = 5242880  # 5MB in bytes
 # Default primary key field type
 # https://docs.djangoproject.com/en/5.2/ref/settings/#default-auto-field
 
-DEFAULT_AUTO_FIELD = 'django.db.models.BigAutoField'
+DEFAULT_AUTO_FIELD = "django.db.models.BigAutoField"
 
 
 # CORS settings
@@ -290,75 +293,81 @@ DEFAULT_AUTO_FIELD = 'django.db.models.BigAutoField'
 # In production, CORS_ALLOW_ALL_ORIGINS is always False to prevent security bypass via typo
 if DEBUG:
     # Local development can use allow-all for convenience
-    CORS_ALLOW_ALL_ORIGINS = os.environ.get('CORS_ALLOW_ALL_ORIGINS', 'False') == 'True'
+    CORS_ALLOW_ALL_ORIGINS = os.environ.get("CORS_ALLOW_ALL_ORIGINS", "False") == "True"
 else:
     # Production: ALWAYS use explicit whitelist, never allow-all
     CORS_ALLOW_ALL_ORIGINS = False
 
 # Explicit whitelist of allowed origins (used when CORS_ALLOW_ALL_ORIGINS=False)
-CORS_ALLOWED_ORIGINS = [origin.strip() for origin in os.environ.get('CORS_ALLOWED_ORIGINS', '').split(',') if origin.strip()]
+CORS_ALLOWED_ORIGINS = [
+    origin.strip()
+    for origin in os.environ.get("CORS_ALLOWED_ORIGINS", "").split(",")
+    if origin.strip()
+]
 
 
 # REST Framework settings
 REST_FRAMEWORK = {
-    'DEFAULT_RENDERER_CLASSES': [
-        'rest_framework.renderers.JSONRenderer',
+    "DEFAULT_RENDERER_CLASSES": [
+        "rest_framework.renderers.JSONRenderer",
     ],
-    'DEFAULT_PARSER_CLASSES': [
-        'rest_framework.parsers.JSONParser',
+    "DEFAULT_PARSER_CLASSES": [
+        "rest_framework.parsers.JSONParser",
     ],
-    'DEFAULT_PAGINATION_CLASS': 'rest_framework.pagination.PageNumberPagination',
-    'PAGE_SIZE': 100,
+    "DEFAULT_PAGINATION_CLASS": "rest_framework.pagination.PageNumberPagination",
+    "PAGE_SIZE": 100,
     # Authentication: JWT for API (with expiration), Session for HTML views
-    'DEFAULT_AUTHENTICATION_CLASSES': [
-        'rest_framework_simplejwt.authentication.JWTAuthentication',
-        'rest_framework.authentication.SessionAuthentication',
+    "DEFAULT_AUTHENTICATION_CLASSES": [
+        "rest_framework_simplejwt.authentication.JWTAuthentication",
+        "rest_framework.authentication.SessionAuthentication",
     ],
-    'DEFAULT_PERMISSION_CLASSES': [
-        'rest_framework.permissions.IsAuthenticated',
+    "DEFAULT_PERMISSION_CLASSES": [
+        "rest_framework.permissions.IsAuthenticated",
     ],
     # Rate limiting (throttling) to prevent abuse
-    'DEFAULT_THROTTLE_CLASSES': [
-        'rest_framework.throttling.AnonRateThrottle',
-        'rest_framework.throttling.UserRateThrottle',
+    "DEFAULT_THROTTLE_CLASSES": [
+        "rest_framework.throttling.AnonRateThrottle",
+        "rest_framework.throttling.UserRateThrottle",
     ],
-    'DEFAULT_THROTTLE_RATES': {
-        'anon': '20/minute',      # Anonymous users: 20 requests per minute
-        'user': '200/hour',       # Authenticated users: 200 requests per hour
-        'auth': '5/minute',       # Auth endpoints: 5 attempts per minute (stricter)
+    "DEFAULT_THROTTLE_RATES": {
+        "anon": "20/minute",  # Anonymous users: 20 requests per minute
+        "user": "200/hour",  # Authenticated users: 200 requests per hour
+        "auth": "5/minute",  # Auth endpoints: 5 attempts per minute (stricter)
     },
     # Custom exception handler to wrap validation errors under 'error' key
-    'EXCEPTION_HANDLER': 'api.exception_handlers.custom_exception_handler',
+    "EXCEPTION_HANDLER": "api.exception_handlers.custom_exception_handler",
     # API Schema for documentation (drf-spectacular)
-    'DEFAULT_SCHEMA_CLASS': 'drf_spectacular.openapi.AutoSchema',
+    "DEFAULT_SCHEMA_CLASS": "drf_spectacular.openapi.AutoSchema",
 }
 
 # Add browsable API renderer in DEBUG mode
 if DEBUG:
-    REST_FRAMEWORK['DEFAULT_RENDERER_CLASSES'].append('rest_framework.renderers.BrowsableAPIRenderer')
+    REST_FRAMEWORK["DEFAULT_RENDERER_CLASSES"].append(
+        "rest_framework.renderers.BrowsableAPIRenderer"
+    )
 
 # drf-spectacular settings for API documentation
 SPECTACULAR_SETTINGS = {
-    'TITLE': 'Rivio API',
-    'DESCRIPTION': 'REST API for Rivio - track habits, sleep, and mood',
-    'VERSION': '1.0.0',
-    'SERVE_INCLUDE_SCHEMA': False,
-    'COMPONENT_SPLIT_REQUEST': True,
-    'SCHEMA_PATH_PREFIX': '/api/v1/',
+    "TITLE": "Rivio API",
+    "DESCRIPTION": "REST API for Rivio - track habits, sleep, and mood",
+    "VERSION": "1.0.0",
+    "SERVE_INCLUDE_SCHEMA": False,
+    "COMPONENT_SPLIT_REQUEST": True,
+    "SCHEMA_PATH_PREFIX": "/api/v1/",
     # Authentication
-    'SECURITY': [
+    "SECURITY": [
         {
-            'type': 'http',
-            'scheme': 'bearer',
-            'bearerFormat': 'JWT',
+            "type": "http",
+            "scheme": "bearer",
+            "bearerFormat": "JWT",
         }
     ],
     # API Info
-    'CONTACT': {
-        'name': 'API Support',
+    "CONTACT": {
+        "name": "API Support",
     },
-    'LICENSE': {
-        'name': 'MIT License',
+    "LICENSE": {
+        "name": "MIT License",
     },
 }
 
@@ -367,55 +376,49 @@ from datetime import timedelta
 
 SIMPLE_JWT = {
     # Access token: short-lived (15 minutes) for API requests
-    'ACCESS_TOKEN_LIFETIME': timedelta(minutes=15),
-    
+    "ACCESS_TOKEN_LIFETIME": timedelta(minutes=15),
     # Refresh token: longer-lived (7 days) to get new access tokens
-    'REFRESH_TOKEN_LIFETIME': timedelta(days=7),
-    
+    "REFRESH_TOKEN_LIFETIME": timedelta(days=7),
     # Rotate refresh token on each refresh (security best practice)
-    'ROTATE_REFRESH_TOKENS': True,
-    
+    "ROTATE_REFRESH_TOKENS": True,
     # Blacklist old refresh tokens after rotation (requires blacklist app)
-    'BLACKLIST_AFTER_ROTATION': True,
-    
+    "BLACKLIST_AFTER_ROTATION": True,
     # Algorithm for signing tokens
-    'ALGORITHM': 'HS256',
-    
+    "ALGORITHM": "HS256",
     # Token type
-    'AUTH_HEADER_TYPES': ('Bearer',),
-    
+    "AUTH_HEADER_TYPES": ("Bearer",),
     # User ID field
-    'USER_ID_FIELD': 'id',
-    'USER_ID_CLAIM': 'user_id',
+    "USER_ID_FIELD": "id",
+    "USER_ID_CLAIM": "user_id",
 }
 
 
 # Security settings for production
 if not DEBUG and not TESTING:
     # HTTPS settings
-    SECURE_SSL_REDIRECT = os.environ.get('SECURE_SSL_REDIRECT', 'True') == 'True'
+    SECURE_SSL_REDIRECT = os.environ.get("SECURE_SSL_REDIRECT", "True") == "True"
     SESSION_COOKIE_SECURE = True
     CSRF_COOKIE_SECURE = True
     SECURE_BROWSER_XSS_FILTER = True
     SECURE_CONTENT_TYPE_NOSNIFF = True
-    X_FRAME_OPTIONS = 'DENY'
-    
+    X_FRAME_OPTIONS = "DENY"
+
     # Cookie security
     SESSION_COOKIE_HTTPONLY = True  # Prevent JavaScript access to session cookie
-    SESSION_COOKIE_SAMESITE = 'Lax'  # CSRF protection
+    SESSION_COOKIE_SAMESITE = "Lax"  # CSRF protection
     CSRF_COOKIE_HTTPONLY = True  # Prevent JavaScript access to CSRF token
-    CSRF_COOKIE_SAMESITE = 'Lax'
-    
+    CSRF_COOKIE_SAMESITE = "Lax"
+
     # HSTS settings
     SECURE_HSTS_SECONDS = 31536000  # 1 year
     SECURE_HSTS_INCLUDE_SUBDOMAINS = True
     SECURE_HSTS_PRELOAD = True
-    
+
     # Referrer Policy - control referrer information
-    SECURE_REFERRER_POLICY = 'strict-origin-when-cross-origin'
-    
+    SECURE_REFERRER_POLICY = "strict-origin-when-cross-origin"
+
     # Proxy settings (if behind a reverse proxy)
-    SECURE_PROXY_SSL_HEADER = ('HTTP_X_FORWARDED_PROTO', 'https')
+    SECURE_PROXY_SSL_HEADER = ("HTTP_X_FORWARDED_PROTO", "https")
 else:
     # Development / Testing: explicitly disable all HTTPS enforcement so
     # the Django development server runs over plain HTTP.
@@ -432,63 +435,63 @@ else:
     CSRF_COOKIE_SECURE = False
     SECURE_BROWSER_XSS_FILTER = False
     SECURE_CONTENT_TYPE_NOSNIFF = False
-    X_FRAME_OPTIONS = 'SAMEORIGIN'
+    X_FRAME_OPTIONS = "SAMEORIGIN"
 
     # Disable HSTS in development
     SECURE_HSTS_SECONDS = 0
     SECURE_HSTS_INCLUDE_SUBDOMAINS = False
     SECURE_HSTS_PRELOAD = False
-    SECURE_REFERRER_POLICY = 'same-origin'
+    SECURE_REFERRER_POLICY = "same-origin"
 
 
 # Logging configuration
 LOGGING = {
-    'version': 1,
-    'disable_existing_loggers': False,
-    'formatters': {
-        'verbose': {
-            'format': '{levelname} {asctime} {module} {message}',
-            'style': '{',
+    "version": 1,
+    "disable_existing_loggers": False,
+    "formatters": {
+        "verbose": {
+            "format": "{levelname} {asctime} {module} {message}",
+            "style": "{",
         },
-        'simple': {
-            'format': '{levelname} {message}',
-            'style': '{',
-        },
-    },
-    'handlers': {
-        'console': {
-            'class': 'logging.StreamHandler',
-            'formatter': 'verbose',
-        },
-        'file': {
-            'class': 'logging.handlers.RotatingFileHandler',
-            'filename': os.path.join(BASE_DIR, 'logs', 'django.log'),
-            'maxBytes': 1024 * 1024 * 10,  # 10 MB
-            'backupCount': 5,
-            'formatter': 'verbose',
+        "simple": {
+            "format": "{levelname} {message}",
+            "style": "{",
         },
     },
-    'root': {
-        'handlers': ['console'],
-        'level': os.environ.get('DJANGO_LOG_LEVEL', 'INFO'),
-    },
-    'loggers': {
-        'django': {
-            'handlers': ['console'],
-            'level': os.environ.get('DJANGO_LOG_LEVEL', 'INFO'),
-            'propagate': False,
+    "handlers": {
+        "console": {
+            "class": "logging.StreamHandler",
+            "formatter": "verbose",
         },
-        'django.request': {
-            'handlers': ['console'],
-            'level': 'ERROR',
-            'propagate': False,
+        "file": {
+            "class": "logging.handlers.RotatingFileHandler",
+            "filename": os.path.join(BASE_DIR, "logs", "django.log"),
+            "maxBytes": 1024 * 1024 * 10,  # 10 MB
+            "backupCount": 5,
+            "formatter": "verbose",
+        },
+    },
+    "root": {
+        "handlers": ["console"],
+        "level": os.environ.get("DJANGO_LOG_LEVEL", "INFO"),
+    },
+    "loggers": {
+        "django": {
+            "handlers": ["console"],
+            "level": os.environ.get("DJANGO_LOG_LEVEL", "INFO"),
+            "propagate": False,
+        },
+        "django.request": {
+            "handlers": ["console"],
+            "level": "ERROR",
+            "propagate": False,
         },
     },
 }
 
 # Create logs directory if it doesn't exist (skip if permission denied)
 try:
-    os.makedirs(os.path.join(BASE_DIR, 'logs'), exist_ok=True)
+    os.makedirs(os.path.join(BASE_DIR, "logs"), exist_ok=True)
 except PermissionError:
     pass  # Log to console only if we can't create logs directory
 
@@ -496,14 +499,14 @@ except PermissionError:
 # Django Debug Toolbar Configuration (dev only, if installed)
 if HAS_DEBUG_TOOLBAR:
     INTERNAL_IPS = [
-        '127.0.0.1',
-        'localhost',
+        "127.0.0.1",
+        "localhost",
     ]
-    
+
     DEBUG_TOOLBAR_CONFIG = {
-        'SHOW_TOOLBAR_CALLBACK': lambda request: DEBUG and not TESTING,
-        'DISABLE_PANELS': {
-            'debug_toolbar.panels.redirects.RedirectsPanel',
+        "SHOW_TOOLBAR_CALLBACK": lambda request: DEBUG and not TESTING,
+        "DISABLE_PANELS": {
+            "debug_toolbar.panels.redirects.RedirectsPanel",
         },
     }
 
@@ -514,8 +517,16 @@ if not DEBUG and not TESTING:
     # CSP Configuration - Balanced security with Django template requirements
     # External scripts/styles are preferred, but minimal inline is needed for Django variables
     CSP_DEFAULT_SRC = ("'self'",)
-    CSP_SCRIPT_SRC = ("'self'", "'unsafe-inline'", "https://cdn.jsdelivr.net")  # unsafe-inline needed for small data-passing scripts, CDN for Chart.js
-    CSP_STYLE_SRC = ("'self'", "'unsafe-inline'", "https://fonts.googleapis.com")  # unsafe-inline needed for Django template variables in style attributes
+    CSP_SCRIPT_SRC = (
+        "'self'",
+        "'unsafe-inline'",
+        "https://cdn.jsdelivr.net",
+    )  # unsafe-inline needed for small data-passing scripts, CDN for Chart.js
+    CSP_STYLE_SRC = (
+        "'self'",
+        "'unsafe-inline'",
+        "https://fonts.googleapis.com",
+    )  # unsafe-inline needed for Django template variables in style attributes
     CSP_IMG_SRC = ("'self'", "data:", "https:")
     CSP_FONT_SRC = ("'self'", "data:", "https://fonts.gstatic.com")
     CSP_CONNECT_SRC = ("'self'",)
@@ -526,24 +537,20 @@ if not DEBUG and not TESTING:
 
 
 # Sentry configuration (optional, for error tracking)
-SENTRY_DSN = os.environ.get('SENTRY_DSN')
+SENTRY_DSN = os.environ.get("SENTRY_DSN")
 if SENTRY_DSN:
     try:
         import sentry_sdk  # type: ignore
-        from sentry_sdk.integrations.django import DjangoIntegration  # type: ignore
-        
+        from sentry_sdk.integrations.django import \
+            DjangoIntegration  # type: ignore
+
         sentry_sdk.init(
             dsn=SENTRY_DSN,
             integrations=[DjangoIntegration()],
             traces_sample_rate=0.1,
             send_default_pii=False,
-            environment=os.environ.get('ENVIRONMENT', 'production'),
+            environment=os.environ.get("ENVIRONMENT", "production"),
         )
     except ImportError:
         # Sentry SDK not installed, skip error tracking
         pass
-
-# Default primary key field type
-# https://docs.djangoproject.com/en/5.2/ref/settings/#default-auto-field
-
-DEFAULT_AUTO_FIELD = 'django.db.models.BigAutoField'
