@@ -26,7 +26,6 @@ jobs:
       POSTGRES_DB: habits_db
       POSTGRES_USER: postgres
       POSTGRES_PASSWORD: ${{ secrets.POSTGRES_PASSWORD || 'ci_postgres_password' }}
-      SECRET_KEY: django-insecure-test-key-only-for-unit-tests-do-not-use-in-production
     
     steps:
     - uses: actions/checkout@v4
@@ -100,4 +99,4 @@ jobs:
       env:
         DEBUG: 'False'
         DATABASE_URL: 'sqlite:///db.sqlite3'
-        SECRET_KEY: django-insecure-test-key-only-for-unit-tests-do-not-use-in-production
+        SECRET_KEY: ${{ secrets.SECRET_KEY || env.SECRET_KEY }}
