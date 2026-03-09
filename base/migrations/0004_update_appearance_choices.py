@@ -6,13 +6,29 @@ from django.db import migrations, models
 class Migration(migrations.Migration):
 
     dependencies = [
-        ('base', '0003_userappearance'),
+        ("base", "0003_userappearance"),
     ]
 
     operations = [
         migrations.AlterField(
-            model_name='userappearance',
-            name='background_key',
-            field=models.CharField(blank=True, choices=[('purple', 'Purple'), ('blue', 'Blue'), ('green', 'Green'), ('slate', 'Slate'), ('burgundy', 'Burgundy'), ('mauve', 'Mauve'), ('sage', 'Sage'), ('tan', 'Tan')], default='slate', help_text='Selected theme key for fixed mode', max_length=20, null=True),
+            model_name="userappearance",
+            name="background_key",
+            field=models.CharField(
+                blank=True,
+                choices=[
+                    ("purple", "Purple"),
+                    ("blue", "Blue"),
+                    ("green", "Green"),
+                    ("slate", "Slate"),
+                    ("burgundy", "Burgundy"),
+                    ("mauve", "Mauve"),
+                    ("sage", "Sage"),
+                    ("tan", "Tan"),
+                ],
+                default="slate",
+                help_text="Selected theme key for fixed mode",
+                max_length=20,
+                null=True,
+            ),
         ),
     ]

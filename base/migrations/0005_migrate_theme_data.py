@@ -5,32 +5,36 @@ from django.db import migrations
 
 def migrate_theme_data(apps, schema_editor):
     """Migrate old theme keys to new ones."""
-    UserAppearance = apps.get_model('base', 'UserAppearance')
-    
+    UserAppearance = apps.get_model("base", "UserAppearance")
+
     # Update 'brown' to 'burgundy'
-    UserAppearance.objects.filter(background_key='brown').update(background_key='burgundy')
-    
+    UserAppearance.objects.filter(background_key="brown").update(
+        background_key="burgundy"
+    )
+
     # Update default 'green' to 'slate' for users who never changed settings
     # (assuming they were using the old default)
     # This is optional - you can remove if you want to keep green for existing users
-    UserAppearance.objects.filter(background_key='green').update(background_key='slate')
+    UserAppearance.objects.filter(background_key="green").update(background_key="slate")
 
 
 def reverse_migrate_theme_data(apps, schema_editor):
     """Reverse migration - restore old theme keys."""
-    UserAppearance = apps.get_model('base', 'UserAppearance')
-    
+    UserAppearance = apps.get_model("base", "UserAppearance")
+
     # Reverse: 'burgundy' back to 'brown'
-    UserAppearance.objects.filter(background_key='burgundy').update(background_key='brown')
-    
+    UserAppearance.objects.filter(background_key="burgundy").update(
+        background_key="brown"
+    )
+
     # Reverse: 'slate' back to 'green'
-    UserAppearance.objects.filter(background_key='slate').update(background_key='green')
+    UserAppearance.objects.filter(background_key="slate").update(background_key="green")
 
 
 class Migration(migrations.Migration):
 
     dependencies = [
-        ('base', '0004_update_appearance_choices'),
+        ("base", "0004_update_appearance_choices"),
     ]
 
     operations = [

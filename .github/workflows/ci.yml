@@ -57,9 +57,6 @@ jobs:
 
     - name: Ensure SECRET_KEY is set
       shell: bash
-
-    - name: Ensure SECRET_KEY is set
-      shell: bash
       run: |
         if [ -n "${{ secrets.SECRET_KEY }}" ]; then
           echo "Using SECRET_KEY from repository secrets"

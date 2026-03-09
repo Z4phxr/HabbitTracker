@@ -15,76 +15,159 @@ class Migration(migrations.Migration):
 
     operations = [
         migrations.CreateModel(
-            name='Habit',
+            name="Habit",
             fields=[
-                ('id', models.BigAutoField(auto_created=True, primary_key=True, serialize=False, verbose_name='ID')),
-                ('name', models.CharField(max_length=200)),
-                ('description', models.TextField(blank=True)),
-                ('created_at', models.DateTimeField(auto_now_add=True)),
-                ('archived', models.BooleanField(default=False)),
-                ('user', models.ForeignKey(on_delete=django.db.models.deletion.CASCADE, related_name='habits', to=settings.AUTH_USER_MODEL)),
+                (
+                    "id",
+                    models.BigAutoField(
+                        auto_created=True,
+                        primary_key=True,
+                        serialize=False,
+                        verbose_name="ID",
+                    ),
+                ),
+                ("name", models.CharField(max_length=200)),
+                ("description", models.TextField(blank=True)),
+                ("created_at", models.DateTimeField(auto_now_add=True)),
+                ("archived", models.BooleanField(default=False)),
+                (
+                    "user",
+                    models.ForeignKey(
+                        on_delete=django.db.models.deletion.CASCADE,
+                        related_name="habits",
+                        to=settings.AUTH_USER_MODEL,
+                    ),
+                ),
             ],
             options={
-                'ordering': ['created_at'],
+                "ordering": ["created_at"],
             },
         ),
         migrations.CreateModel(
-            name='HabitLog',
+            name="HabitLog",
             fields=[
-                ('id', models.BigAutoField(auto_created=True, primary_key=True, serialize=False, verbose_name='ID')),
-                ('date', models.DateField()),
-                ('completed', models.BooleanField(default=True)),
-                ('note', models.TextField(blank=True)),
-                ('habit', models.ForeignKey(on_delete=django.db.models.deletion.CASCADE, to='base.habit')),
+                (
+                    "id",
+                    models.BigAutoField(
+                        auto_created=True,
+                        primary_key=True,
+                        serialize=False,
+                        verbose_name="ID",
+                    ),
+                ),
+                ("date", models.DateField()),
+                ("completed", models.BooleanField(default=True)),
+                ("note", models.TextField(blank=True)),
+                (
+                    "habit",
+                    models.ForeignKey(
+                        on_delete=django.db.models.deletion.CASCADE, to="base.habit"
+                    ),
+                ),
             ],
         ),
         migrations.CreateModel(
-            name='MoodLog',
+            name="MoodLog",
             fields=[
-                ('id', models.BigAutoField(auto_created=True, primary_key=True, serialize=False, verbose_name='ID')),
-                ('date', models.DateField()),
-                ('mood', models.IntegerField(choices=[(0, '0'), (1, '1'), (2, '2'), (3, '3'), (4, '4'), (5, '5'), (6, '6'), (7, '7'), (8, '8'), (9, '9'), (10, '10')])),
-                ('note', models.TextField(blank=True)),
-                ('user', models.ForeignKey(on_delete=django.db.models.deletion.CASCADE, related_name='mood_logs', to=settings.AUTH_USER_MODEL)),
+                (
+                    "id",
+                    models.BigAutoField(
+                        auto_created=True,
+                        primary_key=True,
+                        serialize=False,
+                        verbose_name="ID",
+                    ),
+                ),
+                ("date", models.DateField()),
+                (
+                    "mood",
+                    models.IntegerField(
+                        choices=[
+                            (0, "0"),
+                            (1, "1"),
+                            (2, "2"),
+                            (3, "3"),
+                            (4, "4"),
+                            (5, "5"),
+                            (6, "6"),
+                            (7, "7"),
+                            (8, "8"),
+                            (9, "9"),
+                            (10, "10"),
+                        ]
+                    ),
+                ),
+                ("note", models.TextField(blank=True)),
+                (
+                    "user",
+                    models.ForeignKey(
+                        on_delete=django.db.models.deletion.CASCADE,
+                        related_name="mood_logs",
+                        to=settings.AUTH_USER_MODEL,
+                    ),
+                ),
             ],
             options={
-                'ordering': ['-date'],
+                "ordering": ["-date"],
             },
         ),
         migrations.CreateModel(
-            name='SleepLog',
+            name="SleepLog",
             fields=[
-                ('id', models.BigAutoField(auto_created=True, primary_key=True, serialize=False, verbose_name='ID')),
-                ('start', models.DateTimeField()),
-                ('end', models.DateTimeField()),
-                ('user', models.ForeignKey(on_delete=django.db.models.deletion.CASCADE, related_name='sleep_logs', to=settings.AUTH_USER_MODEL)),
+                (
+                    "id",
+                    models.BigAutoField(
+                        auto_created=True,
+                        primary_key=True,
+                        serialize=False,
+                        verbose_name="ID",
+                    ),
+                ),
+                ("start", models.DateTimeField()),
+                ("end", models.DateTimeField()),
+                (
+                    "user",
+                    models.ForeignKey(
+                        on_delete=django.db.models.deletion.CASCADE,
+                        related_name="sleep_logs",
+                        to=settings.AUTH_USER_MODEL,
+                    ),
+                ),
             ],
             options={
-                'ordering': ['-end'],
+                "ordering": ["-end"],
             },
         ),
         migrations.AddIndex(
-            model_name='habit',
-            index=models.Index(fields=['user', 'archived'], name='base_habit_user_id_e87b61_idx'),
+            model_name="habit",
+            index=models.Index(
+                fields=["user", "archived"], name="base_habit_user_id_e87b61_idx"
+            ),
         ),
         migrations.AddIndex(
-            model_name='habitlog',
-            index=models.Index(fields=['habit', 'date'], name='base_habitl_habit_i_7e693b_idx'),
+            model_name="habitlog",
+            index=models.Index(
+                fields=["habit", "date"], name="base_habitl_habit_i_7e693b_idx"
+            ),
         ),
         migrations.AlterUniqueTogether(
-            name='habitlog',
-            unique_together={('habit', 'date')},
+            name="habitlog",
+            unique_together={("habit", "date")},
         ),
         migrations.AddIndex(
-            model_name='moodlog',
-            index=models.Index(fields=['user', 'date'], name='base_moodlo_user_id_15a670_idx'),
+            model_name="moodlog",
+            index=models.Index(
+                fields=["user", "date"], name="base_moodlo_user_id_15a670_idx"
+            ),
         ),
         migrations.AlterUniqueTogether(
-            name='moodlog',
-            unique_together={('user', 'date')},
+            name="moodlog",
+            unique_together={("user", "date")},
         ),
         migrations.AddIndex(
-            model_name='sleeplog',
-            index=models.Index(fields=['user', 'start', 'end'], name='base_sleepl_user_id_cafe9d_idx'),
+            model_name="sleeplog",
+            index=models.Index(
+                fields=["user", "start", "end"], name="base_sleepl_user_id_cafe9d_idx"
+            ),
         ),
     ]

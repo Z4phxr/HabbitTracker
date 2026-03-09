@@ -8,53 +8,55 @@ from django.db import migrations, models
 def cleanup_invalid_data(apps, schema_editor):
     """
     Clean up invalid data before applying constraints.
-    
+
     This data migration:
     1. Fixes SleepLog entries where end <= start (sets end = start + 8 hours)
     2. Deletes SleepLog entries with duration > 24 hours
     3. Clamps MoodLog values to 0-10 range
     4. Logs all changes for audit
     """
-    SleepLog = apps.get_model('base', 'SleepLog')
-    MoodLog = apps.get_model('base', 'MoodLog')
-    
+    SleepLog = apps.get_model("base", "SleepLog")
+    MoodLog = apps.get_model("base", "MoodLog")
+
     from datetime import timedelta
-    
+
     # Fix SleepLog: end <= start
-    invalid_sleep_logs = SleepLog.objects.filter(end__lte=models.F('start'))
+    invalid_sleep_logs = SleepLog.objects.filter(end__lte=models.F("start"))
     fixed_count = 0
     for log in invalid_sleep_logs:
         # Fix: set end = start + 8 hours (reasonable default)
         log.end = log.start + timedelta(hours=8)
-        log.save(update_fields=['end'])  # Bypass validation in migration
+        log.save(update_fields=["end"])  # Bypass validation in migration
         fixed_count += 1
-    
+
     if fixed_count > 0:
         print(f"[Data Cleanup] Fixed {fixed_count} SleepLog(s) where end <= start")
-    
+
     # Delete SleepLog: duration > 24 hours (likely data entry errors)
     long_sleep_logs = []
     for log in SleepLog.objects.all():
         duration = log.end - log.start
         if duration.total_seconds() > 86400:  # > 24 hours
             long_sleep_logs.append(log.id)
-    
+
     deleted_count = SleepLog.objects.filter(id__in=long_sleep_logs).delete()[0]
     if deleted_count > 0:
-        print(f"[Data Cleanup] Deleted {deleted_count} SleepLog(s) with duration > 24 hours")
-    
+        print(
+            f"[Data Cleanup] Deleted {deleted_count} SleepLog(s) with duration > 24 hours"
+        )
+
     # Fix MoodLog: clamp values to 0-10
     mood_fixed = 0
     for log in MoodLog.objects.all():
         if log.mood < 0:
             log.mood = 0
-            log.save(update_fields=['mood'])  # Bypass validation in migration
+            log.save(update_fields=["mood"])  # Bypass validation in migration
             mood_fixed += 1
         elif log.mood > 10:
             log.mood = 10
-            log.save(update_fields=['mood'])  # Bypass validation in migration
+            log.save(update_fields=["mood"])  # Bypass validation in migration
             mood_fixed += 1
-    
+
     if mood_fixed > 0:
         print(f"[Data Cleanup] Clamped {mood_fixed} MoodLog(s) to valid range (0-10)")
 
@@ -69,28 +71,54 @@ def reverse_cleanup(apps, schema_editor):
 class Migration(migrations.Migration):
 
     dependencies = [
-        ('base', '0001_initial'),
+        ("base", "0001_initial"),
         migrations.swappable_dependency(settings.AUTH_USER_MODEL),
     ]
 
     operations = [
         # STEP 1: Clean up invalid data BEFORE adding constraints
         migrations.RunPython(cleanup_invalid_data, reverse_cleanup),
-        
         # STEP 2: Alter field to add validators
         migrations.AlterField(
-            model_name='moodlog',
-            name='mood',
-            field=models.IntegerField(choices=[(0, '0'), (1, '1'), (2, '2'), (3, '3'), (4, '4'), (5, '5'), (6, '6'), (7, '7'), (8, '8'), (9, '9'), (10, '10')], validators=[django.core.validators.MinValueValidator(0, message='Mood must be at least 0'), django.core.validators.MaxValueValidator(10, message='Mood must be at most 10')]),
+            model_name="moodlog",
+            name="mood",
+            field=models.IntegerField(
+                choices=[
+                    (0, "0"),
+                    (1, "1"),
+                    (2, "2"),
+                    (3, "3"),
+                    (4, "4"),
+                    (5, "5"),
+                    (6, "6"),
+                    (7, "7"),
+                    (8, "8"),
+                    (9, "9"),
+                    (10, "10"),
+                ],
+                validators=[
+                    django.core.validators.MinValueValidator(
+                        0, message="Mood must be at least 0"
+                    ),
+                    django.core.validators.MaxValueValidator(
+                        10, message="Mood must be at most 10"
+                    ),
+                ],
+            ),
         ),
-        
         # STEP 3: Add DB constraints (safe now after cleanup)
         migrations.AddConstraint(
-            model_name='moodlog',
-            constraint=models.CheckConstraint(condition=models.Q(('mood__gte', 0), ('mood__lte', 10)), name='mood_valid_range'),
+            model_name="moodlog",
+            constraint=models.CheckConstraint(
+                condition=models.Q(("mood__gte", 0), ("mood__lte", 10)),
+                name="mood_valid_range",
+            ),
         ),
         migrations.AddConstraint(
-            model_name='sleeplog',
-            constraint=models.CheckConstraint(condition=models.Q(('end__gt', models.F('start'))), name='sleep_end_after_start'),
+            model_name="sleeplog",
+            constraint=models.CheckConstraint(
+                condition=models.Q(("end__gt", models.F("start"))),
+                name="sleep_end_after_start",
+            ),
         ),
     ]

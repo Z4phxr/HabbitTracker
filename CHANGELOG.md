@@ -5,7 +5,20 @@ All notable changes to Rivio will be documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
-## [Unreleased]
+
+## [1.0.1] - 2026-09-09
+
+### Added
+- Additional unit tests and coverage improvements:
+  - Static JS assertions and CSRF-related tests for frontend integrations.
+  - API edge-case tests for habit toggle endpoints and sleep-overlap handling.
+  - Boundary tests for `SleepService` night-period logic.
+
+### Fixed
+- `habit/toggle`: fixed API version-check for toggle endpoint so requests hit the correct `/api/v1/` path.
+- Test and fixture fixes (ensure `UserAppearance` fixtures exist and restore test assertions).
+
+---
 
 ## [1.0.0] - 2026-02-04
 
@@ -91,3 +104,4 @@ All API endpoints use the `/api/v1/` prefix to support future backward-compatibl
 ---
 
 [1.0.0]: https://github.com/Z4phxr/HabbitTracker/releases/tag/v1.0.0
+[1.0.1]: https://github.com/Z4phxr/HabbitTracker/releases/tag/v1.0.1

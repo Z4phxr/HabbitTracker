@@ -1,5 +1,5 @@
 """Services package for Rivio."""
 
-from .sleep_service import SleepService, DaySleepSummary, RangeSleepSummary
+from .sleep_service import DaySleepSummary, RangeSleepSummary, SleepService
 
-__all__ = ['SleepService', 'DaySleepSummary', 'RangeSleepSummary']
+__all__ = ["SleepService", "DaySleepSummary", "RangeSleepSummary"]
